@@ -1,0 +1,265 @@
+{
+  "generatedAt": "2026-12-16T10:51:46.780Z",
+  "count": 37,
+  "papers": [
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "bahawalpur",
+      "url": "/pdfs/9/biology/2024/bahawalpur.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "dg-khan",
+      "url": "/pdfs/9/biology/2024/dg-khan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "faisalabad",
+      "url": "/pdfs/9/biology/2024/faisalabad.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "gujranwala",
+      "url": "/pdfs/9/biology/2024/gujranwala.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "lahore",
+      "url": "/pdfs/9/biology/2024/lahore.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "multan",
+      "url": "/pdfs/9/biology/2024/multan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "rawalpindi",
+      "url": "/pdfs/9/biology/2024/rawalpindi.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2024,
+      "board": "sargodha",
+      "url": "/pdfs/9/biology/2024/sargodha.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "bahawalpur",
+      "url": "/pdfs/9/biology/2023/bahawalpur.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "dg-khan",
+      "url": "/pdfs/9/biology/2023/dg-khan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "faisalabad",
+      "url": "/pdfs/9/biology/2023/faisalabad.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "gujranwala",
+      "url": "/pdfs/9/biology/2023/gujranwala.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "lahore",
+      "url": "/pdfs/9/biology/2023/lahore.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "multan",
+      "url": "/pdfs/9/biology/2023/multan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "rawalpindi",
+      "url": "/pdfs/9/biology/2023/rawalpindi.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "sahiwal",
+      "url": "/pdfs/9/biology/2023/sahiwal.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2023,
+      "board": "sargodha",
+      "url": "/pdfs/9/biology/2023/sargodha.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "dg-khan",
+      "url": "/pdfs/9/biology/2022/dg-khan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "faisalabad",
+      "url": "/pdfs/9/biology/2022/faisalabad.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "gujranwala",
+      "url": "/pdfs/9/biology/2022/gujranwala.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "lahore",
+      "url": "/pdfs/9/biology/2022/lahore.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "multan",
+      "url": "/pdfs/9/biology/2022/multan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "rawalpindi",
+      "url": "/pdfs/9/biology/2022/rawalpindi.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "sahiwal",
+      "url": "/pdfs/9/biology/2022/sahiwal.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2022,
+      "board": "sargodha",
+      "url": "/pdfs/9/biology/2022/sargodha.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "bahawalpur",
+      "url": "/pdfs/9/biology/2021/bahawalpur.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "dg-khan",
+      "url": "/pdfs/9/biology/2021/dg-khan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "faisalabad",
+      "url": "/pdfs/9/biology/2021/faisalabad.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "gujranwala",
+      "url": "/pdfs/9/biology/2021/gujranwala.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "lahore",
+      "url": "/pdfs/9/biology/2021/lahore.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "multan",
+      "url": "/pdfs/9/biology/2021/multan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "rawalpindi",
+      "url": "/pdfs/9/biology/2021/rawalpindi.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "biology",
+      "year": 2021,
+      "board": "sargodha",
+      "url": "/pdfs/9/biology/2021/sargodha.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "chemistry",
+      "year": 2024,
+      "board": "bahawalpur",
+      "url": "/pdfs/9/chemistry/2024/bahawalpur.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "chemistry",
+      "year": 2024,
+      "board": "dg-khan",
+      "url": "/pdfs/9/chemistry/2024/dg-khan.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "chemistry",
+      "year": 2024,
+      "board": "faisalabad",
+      "url": "/pdfs/9/chemistry/2024/faisalabad.pdf"
+    },
+    {
+      "class": 9,
+      "subject": "chemistry",
+      "year": 2024,
+      "board": "gujranwala",
+      "url": "/pdfs/9/chemistry/2024/gujranwala.pdf"
+    }
+  ]
+}

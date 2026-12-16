@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PakTestPro (Level-Project)
 
-## Getting Started
+Marketing site, Punjab-board past-paper archive and institute portal, built with Next.js 16, React 19, TypeScript and Tailwind 4.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # validates the paper sources, then builds
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Past papers
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Papers are **data, not pages**. Three routes render everything:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| route | shows |
+|---|---|
+| `/past-papers` | classes 9th–12th |
+| `/past-papers/[classId]` | subjects of that class, grouped (Science / Arts / Compulsory / F.Sc / I.Com …) |
+| `/past-papers/[classId]/[subject]` | every year 2011–2025 × every board, with View / Download for available papers |
 
-## Learn More
+- Taxonomy (classes, subjects, boards, years): `lib/papers/taxonomy.ts`
+- Manifest the site reads: `data/papers.json` (generated, do not edit by hand)
+- Sources: `scripts/sources/*.csv` — one row per paper, see `scripts/sources/README.md`
+- Pipeline: `scripts/fetch-papers.mjs`
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run papers:scrape -- "<page url>"  > scripts/sources/<name>.csv   # list PDF links on a page as CSV rows
+npm run papers:build                                                    # validate + write data/papers.json
+npm run papers:fetch                                                    # also download remote PDFs into public/pdfs/<class>/<subject>/<year>/<board>.pdf
+npm run papers:check                                                    # HEAD-check every remote link
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Old URLs (`/PDF/biology`, `/past-papers9`, `/past/pastpaper10`, …) permanently redirect to the new routes (`next.config.ts`, `data/legacy-routes.json`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Institute portal (`/login`)
 
-## Deploy on Vercel
+There is no backend yet. Everything the portal does is persisted in the browser through `lib/store.ts`, so the UI is fully functional and the store is the single place to swap in an API later.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Trial login: `admin@paktestpro.com` / `admin123` (shown on the login page). Sub users created by the admin can log in with their own email and password.
+- Dashboard → Generate Paper: syllabus → class → book → pick board papers → **Save paper**.
+- Saved Papers: view / download each file, rename, delete.
+- Sub Users (admin): add, edit, activate/deactivate, delete.
+- Account Activities: audit log of everything above.
+- Change Password, Settings (institute name, address, contact, login email).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Layout
+
+```
+app/
+  page.tsx                 home
+  past-papers/             archive (3 routes)
+  register/ demo/ contact/ public pages
+  login/                   portal: layout.tsx guards every /login/dashboard/* route
+components/
+  papers/                  PaperBrowser (filters + cards), PaperBuilder (select + save), PageHeading
+lib/
+  papers/                  taxonomy + query helpers over data/papers.json
+  store.ts                 localStorage persistence + useStore() hook
+scripts/
+  fetch-papers.mjs         CSV → manifest (+ optional download / link-check / scrape)
+  sources/                 CSV inputs
+public/pdfs/<class>/<subject>/<year>/<board>.pdf
+```

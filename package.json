@@ -4,9 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/fetch-papers.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "papers:build": "node scripts/fetch-papers.mjs",
+    "papers:fetch": "node scripts/fetch-papers.mjs --download",
+    "papers:check": "node scripts/fetch-papers.mjs --check",
+    "papers:scrape": "node scripts/fetch-papers.mjs --scrape"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
