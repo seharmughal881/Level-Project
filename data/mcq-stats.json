@@ -1,0 +1,557 @@
+{
+  "generatedAt": "2026-12-17T09:21:17.364Z",
+  "total": 355,
+  "subjects": 12,
+  "counts": {
+    "9": 90,
+    "10": 90,
+    "11": 85,
+    "12": 90,
+    "10/biology": 30,
+    "10/chemistry": 30,
+    "10/physics": 30,
+    "11/biology": 29,
+    "11/chemistry": 28,
+    "11/physics": 28,
+    "12/biology": 30,
+    "12/chemistry": 30,
+    "12/physics": 30,
+    "9/biology": 30,
+    "9/chemistry": 30,
+    "9/physics": 30
+  },
+  "chapters": {
+    "10/biology": {
+      "10": {
+        "name": "Gaseous Exchange",
+        "count": 4
+      },
+      "11": {
+        "name": "Homeostasis",
+        "count": 4
+      },
+      "12": {
+        "name": "Coordination and Control",
+        "count": 5
+      },
+      "13": {
+        "name": "Support and Movement",
+        "count": 3
+      },
+      "14": {
+        "name": "Reproduction",
+        "count": 3
+      },
+      "15": {
+        "name": "Inheritance",
+        "count": 4
+      },
+      "16": {
+        "name": "Man and His Environment",
+        "count": 3
+      },
+      "17": {
+        "name": "Biotechnology",
+        "count": 2
+      },
+      "18": {
+        "name": "Pharmacology",
+        "count": 2
+      }
+    },
+    "10/chemistry": {
+      "9": {
+        "name": "Chemical Equilibrium",
+        "count": 3
+      },
+      "10": {
+        "name": "Acids, Bases and Salts",
+        "count": 5
+      },
+      "11": {
+        "name": "Organic Chemistry",
+        "count": 4
+      },
+      "12": {
+        "name": "Hydrocarbons",
+        "count": 4
+      },
+      "13": {
+        "name": "Biochemistry",
+        "count": 4
+      },
+      "14": {
+        "name": "The Atmosphere",
+        "count": 3
+      },
+      "15": {
+        "name": "Water",
+        "count": 3
+      },
+      "16": {
+        "name": "Chemical Industries",
+        "count": 4
+      }
+    },
+    "10/physics": {
+      "10": {
+        "name": "Simple Harmonic Motion and Waves",
+        "count": 4
+      },
+      "11": {
+        "name": "Sound",
+        "count": 4
+      },
+      "12": {
+        "name": "Geometrical Optics",
+        "count": 4
+      },
+      "13": {
+        "name": "Electrostatics",
+        "count": 3
+      },
+      "14": {
+        "name": "Current Electricity",
+        "count": 4
+      },
+      "15": {
+        "name": "Electromagnetism",
+        "count": 3
+      },
+      "16": {
+        "name": "Basic Electronics",
+        "count": 3
+      },
+      "17": {
+        "name": "Information and Communication Technology",
+        "count": 2
+      },
+      "18": {
+        "name": "Atomic and Nuclear Physics",
+        "count": 3
+      }
+    },
+    "11/biology": {
+      "1": {
+        "name": "Introduction",
+        "count": 1
+      },
+      "2": {
+        "name": "Biological Molecules",
+        "count": 4
+      },
+      "3": {
+        "name": "Enzymes",
+        "count": 2
+      },
+      "4": {
+        "name": "The Cell",
+        "count": 3
+      },
+      "5": {
+        "name": "Variety of Life",
+        "count": 2
+      },
+      "6": {
+        "name": "Kingdom Prokaryotae (Monera)",
+        "count": 2
+      },
+      "7": {
+        "name": "The Kingdom Protista",
+        "count": 2
+      },
+      "8": {
+        "name": "Fungi",
+        "count": 2
+      },
+      "9": {
+        "name": "Kingdom Plantae",
+        "count": 2
+      },
+      "10": {
+        "name": "Kingdom Animalia",
+        "count": 2
+      },
+      "11": {
+        "name": "Bioenergetics",
+        "count": 3
+      },
+      "12": {
+        "name": "Nutrition",
+        "count": 1
+      },
+      "13": {
+        "name": "Gaseous Exchange",
+        "count": 1
+      },
+      "14": {
+        "name": "Transport",
+        "count": 2
+      }
+    },
+    "11/chemistry": {
+      "1": {
+        "name": "Basic Concepts",
+        "count": 3
+      },
+      "2": {
+        "name": "Experimental Techniques in Chemistry",
+        "count": 2
+      },
+      "3": {
+        "name": "Gases",
+        "count": 4
+      },
+      "4": {
+        "name": "Liquids and Solids",
+        "count": 2
+      },
+      "5": {
+        "name": "Atomic Structure",
+        "count": 3
+      },
+      "6": {
+        "name": "Chemical Bonding",
+        "count": 3
+      },
+      "7": {
+        "name": "Thermochemistry",
+        "count": 2
+      },
+      "8": {
+        "name": "Chemical Equilibrium",
+        "count": 2
+      },
+      "9": {
+        "name": "Solutions",
+        "count": 2
+      },
+      "10": {
+        "name": "Electrochemistry",
+        "count": 2
+      },
+      "11": {
+        "name": "Reaction Kinetics",
+        "count": 3
+      }
+    },
+    "11/physics": {
+      "1": {
+        "name": "Measurements",
+        "count": 3
+      },
+      "2": {
+        "name": "Vectors and Equilibrium",
+        "count": 3
+      },
+      "3": {
+        "name": "Motion and Force",
+        "count": 3
+      },
+      "4": {
+        "name": "Work and Energy",
+        "count": 3
+      },
+      "5": {
+        "name": "Circular Motion",
+        "count": 3
+      },
+      "6": {
+        "name": "Fluid Dynamics",
+        "count": 3
+      },
+      "7": {
+        "name": "Oscillations",
+        "count": 2
+      },
+      "8": {
+        "name": "Waves",
+        "count": 2
+      },
+      "9": {
+        "name": "Physical Optics",
+        "count": 2
+      },
+      "10": {
+        "name": "Optical Instruments",
+        "count": 1
+      },
+      "11": {
+        "name": "Heat and Thermodynamics",
+        "count": 3
+      }
+    },
+    "12/biology": {
+      "15": {
+        "name": "Homeostasis",
+        "count": 3
+      },
+      "16": {
+        "name": "Support and Movement",
+        "count": 3
+      },
+      "17": {
+        "name": "Coordination and Control",
+        "count": 3
+      },
+      "18": {
+        "name": "Reproduction",
+        "count": 2
+      },
+      "19": {
+        "name": "Growth and Development",
+        "count": 2
+      },
+      "20": {
+        "name": "Chromosomes and DNA",
+        "count": 4
+      },
+      "21": {
+        "name": "Cell Cycle",
+        "count": 2
+      },
+      "22": {
+        "name": "Variation and Genetics",
+        "count": 3
+      },
+      "23": {
+        "name": "Biotechnology",
+        "count": 2
+      },
+      "24": {
+        "name": "Evolution",
+        "count": 2
+      },
+      "25": {
+        "name": "Ecosystem",
+        "count": 2
+      },
+      "26": {
+        "name": "Some Major Ecosystems",
+        "count": 1
+      },
+      "27": {
+        "name": "Man and His Environment",
+        "count": 1
+      }
+    },
+    "12/chemistry": {
+      "1": {
+        "name": "Periodic Classification of Elements and Periodicity",
+        "count": 2
+      },
+      "2": {
+        "name": "s-Block Elements",
+        "count": 2
+      },
+      "3": {
+        "name": "Group IIIA and IVA Elements",
+        "count": 2
+      },
+      "4": {
+        "name": "Group VA and VIA Elements",
+        "count": 2
+      },
+      "5": {
+        "name": "The Halogens and the Noble Gases",
+        "count": 2
+      },
+      "6": {
+        "name": "Transition Elements",
+        "count": 2
+      },
+      "7": {
+        "name": "Fundamental Principles of Organic Chemistry",
+        "count": 2
+      },
+      "8": {
+        "name": "Aliphatic Hydrocarbons",
+        "count": 3
+      },
+      "9": {
+        "name": "Aromatic Hydrocarbons",
+        "count": 2
+      },
+      "10": {
+        "name": "Alkyl Halides",
+        "count": 2
+      },
+      "11": {
+        "name": "Alcohols, Phenols and Ethers",
+        "count": 2
+      },
+      "12": {
+        "name": "Aldehydes and Ketones",
+        "count": 2
+      },
+      "13": {
+        "name": "Carboxylic Acids",
+        "count": 2
+      },
+      "14": {
+        "name": "Macromolecules",
+        "count": 1
+      },
+      "15": {
+        "name": "Common Chemical Industries",
+        "count": 1
+      },
+      "16": {
+        "name": "Environmental Chemistry",
+        "count": 1
+      }
+    },
+    "12/physics": {
+      "12": {
+        "name": "Electrostatics",
+        "count": 4
+      },
+      "13": {
+        "name": "Current Electricity",
+        "count": 3
+      },
+      "14": {
+        "name": "Electromagnetism",
+        "count": 3
+      },
+      "15": {
+        "name": "Electromagnetic Induction",
+        "count": 3
+      },
+      "16": {
+        "name": "Alternating Current",
+        "count": 3
+      },
+      "17": {
+        "name": "Physics of Solids",
+        "count": 2
+      },
+      "18": {
+        "name": "Electronics",
+        "count": 4
+      },
+      "19": {
+        "name": "Dawn of Modern Physics",
+        "count": 3
+      },
+      "20": {
+        "name": "Atomic Spectra",
+        "count": 2
+      },
+      "21": {
+        "name": "Nuclear Physics",
+        "count": 3
+      }
+    },
+    "9/biology": {
+      "1": {
+        "name": "Introduction to Biology",
+        "count": 4
+      },
+      "2": {
+        "name": "Solving a Biological Problem",
+        "count": 3
+      },
+      "3": {
+        "name": "Biodiversity",
+        "count": 3
+      },
+      "4": {
+        "name": "Cells and Tissues",
+        "count": 4
+      },
+      "5": {
+        "name": "Cell Cycle",
+        "count": 3
+      },
+      "6": {
+        "name": "Enzymes",
+        "count": 3
+      },
+      "7": {
+        "name": "Bioenergetics",
+        "count": 3
+      },
+      "8": {
+        "name": "Nutrition",
+        "count": 3
+      },
+      "9": {
+        "name": "Transport",
+        "count": 4
+      }
+    },
+    "9/chemistry": {
+      "1": {
+        "name": "Fundamentals of Chemistry",
+        "count": 4
+      },
+      "2": {
+        "name": "Structure of Atoms",
+        "count": 4
+      },
+      "3": {
+        "name": "Periodic Table and Periodicity of Properties",
+        "count": 4
+      },
+      "4": {
+        "name": "Structure of Molecules",
+        "count": 3
+      },
+      "5": {
+        "name": "Physical States of Matter",
+        "count": 3
+      },
+      "6": {
+        "name": "Solutions",
+        "count": 3
+      },
+      "7": {
+        "name": "Electrochemistry",
+        "count": 4
+      },
+      "8": {
+        "name": "Chemical Reactivity",
+        "count": 5
+      }
+    },
+    "9/physics": {
+      "1": {
+        "name": "Physical Quantities and Measurement",
+        "count": 4
+      },
+      "2": {
+        "name": "Kinematics",
+        "count": 4
+      },
+      "3": {
+        "name": "Dynamics",
+        "count": 3
+      },
+      "4": {
+        "name": "Turning Effect of Forces",
+        "count": 3
+      },
+      "5": {
+        "name": "Gravitation",
+        "count": 3
+      },
+      "6": {
+        "name": "Work and Energy",
+        "count": 3
+      },
+      "7": {
+        "name": "Properties of Matter",
+        "count": 3
+      },
+      "8": {
+        "name": "Thermal Properties of Matter",
+        "count": 3
+      },
+      "9": {
+        "name": "Transfer of Heat",
+        "count": 4
+      }
+    }
+  }
+}
