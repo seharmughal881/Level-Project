@@ -155,6 +155,11 @@ export interface BarDatum {
   value: number;
   /** Shown in the tooltip instead of the bare value. */
   caption?: string;
+  /**
+   * A stable key, when the label is not unique. Day-of-month labels repeat across months, and
+   * two bars keyed the same would collide in the DOM.
+   */
+  id?: string;
 }
 
 /**
@@ -170,7 +175,7 @@ export function MiniBars({ data, unit = "", height = 96, highlight }: { data: Ba
           const h = d.value > 0 ? Math.max(3, Math.round((d.value / max) * height)) : 2;
           const on = highlight?.(d) ?? false;
           return (
-            <div key={d.label} role="listitem" className="group relative flex flex-1 flex-col items-center justify-end" title={d.caption ?? `${d.label}: ${d.value}${unit}`}>
+            <div key={d.id ?? d.label} role="listitem" className="group relative flex flex-1 flex-col items-center justify-end" title={d.caption ?? `${d.label}: ${d.value}${unit}`}>
               <span
                 aria-label={d.caption ?? `${d.label}: ${d.value}${unit}`}
                 style={{ height: h }}
@@ -182,7 +187,7 @@ export function MiniBars({ data, unit = "", height = 96, highlight }: { data: Ba
       </div>
       <div className="mt-1 flex gap-1.5">
         {data.map((d) => (
-          <span key={d.label} className="flex-1 truncate text-center text-[10px] text-gray-400">{d.label}</span>
+          <span key={d.id ?? d.label} className="flex-1 truncate text-center text-[10px] text-gray-400">{d.label}</span>
         ))}
       </div>
     </figure>

@@ -33,15 +33,18 @@ export default function DailyChallenge({ profile, compact = false }: { profile: 
   const [packError, setPackError] = useState<string | null>(null);
 
   // The bank is server-side only, so the day's questions come from the API route.
+  // By value, not by identity: the profile object is re-read on every repo change, so depending on
+  // the array itself would re-fetch the day's questions after each answer the student records.
+  const subjects = profile.subjects.join(",");
   useEffect(() => {
     let alive = true;
-    const params = new URLSearchParams({ class: String(profile.classId ?? ""), subjects: profile.subjects.join(","), date });
+    const params = new URLSearchParams({ class: String(profile.classId ?? ""), subjects, date });
     fetch(`/api/daily-challenge?${params}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Could not load today's questions."))))
       .then((d: DailyChallengeData) => { if (alive) setPack(d); })
       .catch((e: Error) => { if (alive) setPackError(e.message); });
     return () => { alive = false; };
-  }, [profile.classId, profile.subjects, date]);
+  }, [profile.classId, subjects, date]);
 
   const { data, loading, error, reload } = useRepoQuery(async (repo) => {
     const attempts = await repo.attempts.list({ kind: "quiz" });

@@ -49,6 +49,7 @@ export default function LearningStats({ summary }: { summary: EngagementSummary 
     const scored = d.graded > 0;
     const value = scored ? Math.round((d.correct / d.graded) * 100) : d.answers.length > 0 ? Math.round((d.confident / d.answers.length) * 100) : 0;
     return {
+      id: d.date,
       label: d.date.slice(8),
       value,
       caption: scored
