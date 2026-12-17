@@ -41,11 +41,30 @@ const SUBJECT_ALIASES = {
   "mathematics": "mathematics", "murghbani": "murghbani", "poultry-farming": "murghbani",
 };
 
-function subjectFromPageSlug(classId, slug, prefix, cls) {
+function subjectFromPageSlug(classId, slug, prefix, cls) {  // eslint-disable-line no-unused-vars
   // "lahore-board-9th-biology-english-medium" → "biology"
   let s = slug.replace(new RegExp(`^${prefix}-board-${cls}-`), "").replace(/-(english|urdu)-medium$/, "");
   const alias = SUBJECT_ALIASES[s] || s;
   return subjectSlug(T, classId, alias);
+}
+
+// Most specific first. Checked against the slug with "-urdu-medium"/"-english-medium" removed.
+const SLUG_SUBJECTS = [
+  [/general-?math/, "general-mathematics"], [/business-?math/, "business-mathematics"], [/math/, "mathematics"],
+  [/islamiat-elective|islamiyat-elective|islamiat-ikhtiari|islamiyat-ikhtiari|islamiatelective/, "islamiat-elective"], [/islamiat|islamiyat|islamic-studies/, "islamiat"],
+  [/islamic-history|history-of-islam|tareekh-e-islam/, "islamic-history"], [/pakistan-history|history-of-pakistan/, "pakistan-history"],
+  [/pak-?stud|pakistan-stud|mutalia/, "pak-studies"], [/tarjuma|tarjama|quran/, "tarjuma-tul-quran"],
+  [/health-and-physical-education|health-physical-education|physical-education|hpe/, "physical-education"], [/home-economics/, "home-economics"],
+  [/commercial-geography/, "commercial-geography"], [/geography/, "geography"], [/business-statistics|business-stats/, "business-statistics"], [/statistic/, "statistics"],
+  [/principles?-of-accounting|accounting/, "principles-of-accounting"], [/principles?-of-economics/, "principles-of-economics"], [/principles?-of-commerce|commerce/, "principles-of-commerce"],
+  [/principles?-of-banking|banking/, "principles-of-banking"], [/economics/, "economics"], [/computer/, "computer-science"], [/general-science/, "general-science"],
+  [/biology/, "biology"], [/chemistry/, "chemistry"], [/physics/, "physics"], [/english/, "english"], [/urdu/, "urdu"], [/punjabi/, "punjabi"], [/arabic/, "arabic"], [/persian|farsi/, "persian"],
+  [/civics/, "civics"], [/sociology/, "sociology"], [/psychology/, "psychology"], [/education/, "education"], [/ethics|ikhlaqiat|akhlaqiat/, "ikhlaqiat"], [/fine-arts/, "fine-arts"], [/murghbani|poultry/, "murghbani"],
+];
+function subjectFromPaperSlug(slug) {
+  const s = slug.toLowerCase().replace(/-?(urdu|english)-?med(iu|ui)m/g, "").replace(/past-papers?-?/, "");
+  for (const [re, subj] of SLUG_SUBJECTS) if (re.test(s)) return subj;
+  return null;
 }
 
 /** Parse a paper-page slug like "past-paper-2024-lahore-board-class-9th-biology-group-i-objective-english-medium-111774". */
@@ -64,6 +83,8 @@ function parsePaperSlug(slug, classId, boardSlug, subject) {
   if (!new RegExp(boardWord).test(s)) return null;
   const clsWord = { 9: "(9th|ix)", 10: "(10th|x-)", 11: "(11th|1st-year|fa-fsc-part-1|inter-part-1)", 12: "(12th|2nd-year|fa-fsc-part-2|inter-part-2)" }[classId];
   if (!new RegExp(clsWord).test(s)) return null;
+  // the listing also links papers of other subjects; keep only the page's own subject
+  if (subjectFromPaperSlug(s) !== subject) return null;
   return { year: Number(year), group: g, part: parts.join(" + ") || "Paper", medium };
 }
 
@@ -127,22 +148,36 @@ async function imagesPhase() {
   const existing = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : [];
   const have = new Map(existing.map((e) => [e.page, e]));
   let done = 0, failed = 0;
+  const partial = [];
+  const failures = [];
+  // V8 keeps the whole page alive behind any substring taken from it; copy the few bytes we keep.
+  const flat = (s) => (s == null ? s : Buffer.from(String(s), "utf8").toString("utf8"));
+  const save = (list) => {
+    const all = new Map(list.map((e) => [e.page, e]));
+    const out = [...all.values()].sort((a, b) => a.class - b.class || a.subject.localeCompare(b.subject) || b.year - a.year || a.board.localeCompare(b.board) || a.page.localeCompare(b.page));
+    fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+    return out;
+  };
   const results = await pool(needed, 3, async (p) => {
     if (have.has(p.page)) return have.get(p.page);
     try {
       const html = await fetchText(p.page);
       if (!html) { failed++; return null; }
-      const img = (html.match(/https:\/\/pastpapers\.ilmkidunya\.com\/[^"' ]+\.(?:jpe?g|png|gif)/i) || [])[0];
-      if (!img) { failed++; return null; }
+      // file names may contain spaces → take the whole quoted attribute, then encode
+      const rawImg = (html.match(/(?:src|href)=["'](https:\/\/pastpapers\.ilmkidunya\.com\/[^"']+\.(?:jpe?g|png|gif))["']/i) || [])[1];
+      const img = rawImg ? encodeURI(flat(rawImg)) : null;
+      const pdf = img ? null : flat((html.match(/<iframe[^>]+src="(https:\/\/pastpapers\.ilmkidunya\.com\/[^"]+\.pdf)"/i) || [])[1]);
+      if (!img && !pdf) { failed++; failures.push(p.page); return null; }
       done++;
       if (done % 200 === 0) console.error(`  ${done} images…`);
-      return { ...p, title: title(html).replace(/\s*[-|].*ilmkidunya.*$/i, "").trim(), image: img, source: "ilmkidunya" };
-    } catch (e) { failed++; return null; }
+      const rec = { ...p, title: flat(title(html).replace(/\s*[-|].*ilmkidunya.*$/i, "").trim()), ...(img ? { image: img } : { pdf: encodeURI(pdf) }), source: "ilmkidunya" };
+      partial.push(rec);
+      if (partial.length % 500 === 0) save([...existing, ...partial]);
+      return rec;
+    } catch { failed++; failures.push(p.page); return null; }
   });
-  const all = new Map(existing.map((e) => [e.page, e]));
-  for (const r of results) if (r) all.set(r.page, r);
-  const out = [...all.values()].sort((a, b) => a.class - b.class || a.subject.localeCompare(b.subject) || b.year - a.year || a.board.localeCompare(b.board) || a.page.localeCompare(b.page));
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+  const out = save([...existing, ...results.filter(Boolean)]);
+  if (failures.length) fs.writeFileSync(OUT.replace(/\.json$/, "-failed.txt"), failures.join("\n") + "\n");
   console.error(`\n✓ ${out.length} scans → ${path.relative(ROOT, OUT)}  (${done} new, ${failed} failed)`);
 }
 

@@ -175,13 +175,20 @@ async function main() {
       const where = `${f}[${i}]`;
       const k = validateKey(s, where);
       if (!k) return;
-      if (!/^https:\/\/pastpapers\.ilmkidunya\.com\//.test(s.image || "")) { bad(where, `unexpected image host ${s.image}`); return; }
+      const media = s.image || s.pdf;
+      if (!/^https:\/\/pastpapers\.ilmkidunya\.com\//.test(media || "")) { bad(where, `unexpected media host ${media}`); return; }
       const key = `${k.classId}/${k.subject}/${k.year}/${k.board}`;
-      if (!grouped.has(key)) grouped.set(key, { ...k, pages: [], source: s.source || "ilmkidunya" });
-      grouped.get(key).pages.push(s);
+      if (!grouped.has(key)) grouped.set(key, { ...k, pages: [], pdfs: [], source: s.source || "ilmkidunya" });
+      (s.pdf ? grouped.get(key).pdfs : grouped.get(key).pages).push(s);
     });
     for (const [key, g] of grouped) {
-      if (papers.has(key)) { scansSkipped += g.pages.length; continue; }
+      if (papers.has(key)) { scansSkipped += g.pages.length + g.pdfs.length; continue; }
+      if (g.pdfs.length) {
+        // the source publishes recent years as one PDF per part → files[] on the paper
+        const files = [...new Map(g.pdfs.map((s) => [s.pdf, s])).values()].sort(pageSort).map((s) => ({ url: s.pdf, label: pageLabel(s) }));
+        papers.set(key, { class: g.classId, subject: g.subject, year: g.year, board: g.board, files, source: g.source });
+        continue;
+      }
       const pages = [...new Map(g.pages.map((s) => [s.image, s])).values()].sort(pageSort)
         .map((s) => ({ label: pageLabel(s), image: s.image, page: s.page }));
       papers.set(key, { class: g.classId, subject: g.subject, year: g.year, board: g.board, pages, source: g.source });
