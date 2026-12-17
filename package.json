@@ -4,17 +4,25 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/fetch-papers.mjs",
+    "prebuild": "node scripts/fetch-papers.mjs && node scripts/build-questions.mjs && node scripts/build-mcqs.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:sw": "node scripts/test-sw.mjs",
+    "test:planner": "node scripts/test-planner.mjs && node scripts/test-planner-store.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "papers:build": "node scripts/fetch-papers.mjs",
     "papers:fetch": "node scripts/fetch-papers.mjs --download",
     "papers:check": "node scripts/fetch-papers.mjs --check",
     "papers:scrape": "node scripts/fetch-papers.mjs --scrape",
     "papers:scrape:ustad360": "node scripts/scrape/ustad360.mjs",
     "papers:scrape:ilmkidunya": "node scripts/scrape/ilmkidunya.mjs --index && node scripts/scrape/ilmkidunya.mjs --images",
-    "papers:scrape:solved": "node scripts/scrape/solved.mjs && node scripts/scrape/pakcity.mjs"
+    "papers:scrape:solved": "node scripts/scrape/solved.mjs && node scripts/scrape/pakcity.mjs",
+    "questions:build": "node scripts/build-questions.mjs",
+    "questions:check": "node scripts/build-questions.mjs --check",
+    "questions:strict": "node scripts/build-questions.mjs --check --strict",
+    "mcqs:build": "node scripts/build-mcqs.mjs",
+    "mcqs:check": "node scripts/build-mcqs.mjs --check"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

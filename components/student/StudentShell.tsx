@@ -5,24 +5,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { GraduationCap, LayoutDashboard, Library as LibraryIcon, Settings } from "lucide-react";
+import { CalendarClock, CloudDownload, GraduationCap, LayoutDashboard, Library as LibraryIcon, Settings } from "lucide-react";
 import { useRepoQuery, type StudentProfile } from "@/lib/data";
 import Dashboard from "./Dashboard";
+import Downloads from "./Downloads";
+import Planner from "@/components/planner/Planner";
 import Library from "./Library";
 import ProfileForm from "./ProfileForm";
 import SettingsPanel from "./SettingsPanel";
 import { ErrorState, Skeleton } from "./ui";
 
-export type StudentPage = "dashboard" | "library" | "settings";
+export type StudentPage = "dashboard" | "library" | "planner" | "settings" | "downloads";
 
 const TABS = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "/student/library", label: "My papers", icon: LibraryIcon },
+  { href: "/student/planner", label: "Planner", icon: CalendarClock },
+  { href: "/student/downloads", label: "Offline", icon: CloudDownload },
   { href: "/student/settings", label: "Settings", icon: Settings },
 ];
 
 function Page({ page, profile }: { page: StudentPage; profile: StudentProfile }) {
+  if (page === "downloads") return <Downloads />;
   if (page === "library") return <Suspense fallback={<Skeleton className="h-40" />}><Library profile={profile} /></Suspense>;
+  if (page === "planner") return <Suspense fallback={<Skeleton className="h-40" />}><Planner profile={profile} /></Suspense>;
   if (page === "settings") return <SettingsPanel profile={profile} />;
   return <Dashboard profile={profile} />;
 }
@@ -30,6 +36,9 @@ function Page({ page, profile }: { page: StudentPage; profile: StudentProfile })
 export default function StudentShell({ page }: { page: StudentPage }) {
   const pathname = usePathname();
   const { data: profile, loading, error, reload } = useRepoQuery((repo) => repo.profile.get());
+  // Offline downloads belong to the device, not to a profile: show them before onboarding, and
+  // even when this browser refuses the storage the rest of the student zone is built on.
+  const standalone = page === "downloads";
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
@@ -39,9 +48,9 @@ export default function StudentShell({ page }: { page: StudentPage }) {
           <Skeleton className="h-40 w-full" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}</div>
         </div>
-      ) : error ? (
+      ) : error && !standalone ? (
         <ErrorState message={error} onRetry={reload} />
-      ) : !profile || !profile.classId ? (
+      ) : (!profile || !profile.classId) && !standalone ? (
         <Onboarding />
       ) : (
         <>
@@ -55,7 +64,7 @@ export default function StudentShell({ page }: { page: StudentPage }) {
               );
             })}
           </nav>
-          <Page page={page} profile={profile} />
+          {standalone && (!profile || !profile.classId) ? <Downloads /> : <Page page={page} profile={profile!} />}
         </>
       )}
     </main>

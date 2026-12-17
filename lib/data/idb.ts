@@ -46,6 +46,27 @@ export class IDB {
   delete(store: string, key: IDBValidKey) { return this.run<undefined>(store, "readwrite", (s) => s.delete(key)); }
   clear(store: string) { return this.run<undefined>(store, "readwrite", (s) => s.clear()); }
 
+  /** Write or delete many rows of one store in a single transaction. */
+  private batch(store: string, fn: (s: IDBObjectStore) => void): Promise<void> {
+    return this.open().then((db) => new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(store, "readwrite");
+      fn(tx.objectStore(store));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    }));
+  }
+
+  putMany<T>(store: string, values: T[]): Promise<void> {
+    if (!values.length) return Promise.resolve();
+    return this.batch(store, (s) => { for (const v of values) s.put(v); });
+  }
+
+  deleteMany(store: string, keys: IDBValidKey[]): Promise<void> {
+    if (!keys.length) return Promise.resolve();
+    return this.batch(store, (s) => { for (const k of keys) s.delete(k); });
+  }
+
   /** Replace the contents of several stores atomically (used by import). */
   async replaceAll(data: Record<string, unknown[]>): Promise<void> {
     const db = await this.open();

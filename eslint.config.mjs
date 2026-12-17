@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // git worktrees created by coding agents carry their own .next build output
+    ".claude/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

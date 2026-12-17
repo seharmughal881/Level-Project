@@ -1,10 +1,13 @@
 // The one contract UI code talks to for student data. Implementations: LocalRepo over
 // localStorage (ships now) or IndexedDB, and later an API-backed repo. Components must
 // import from "@/lib/data" and never touch storage directly.
-import type { Attempt, AttemptAnswer, Bookmark, Completion, Note, PaperView, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
+import type { ClassId } from "@/lib/papers/taxonomy";
+import type { Attempt, AttemptAnswer, Bookmark, Completion, Note, PaperView, QuestionBookmark, StudentDataExport, StudentProfile, StudyChapter, StudyPlan, StudySession, StudyTask, StudyTopic } from "./types";
 
 export type Unsubscribe = () => void;
 export type ProfileInput = Partial<Omit<StudentProfile, "id" | "createdAt" | "updatedAt">>;
+/** A record to write: a new one without timestamps, or an existing one identified by `id`. */
+export type Upsert<T> = Omit<T, "id" | "createdAt" | "updatedAt"> & { id?: string };
 
 export interface StudentRepo {
   /** Fires after any write; used by the React hook to re-read. */
@@ -34,6 +37,14 @@ export interface StudentRepo {
     toggle(paperKey: string): Promise<boolean>;
     remove(paperKey: string): Promise<void>;
   };
+  /** Questions saved from the repeated-questions bank, keyed by question id. */
+  questionBookmarks: {
+    list(): Promise<QuestionBookmark[]>;
+    has(questionId: string): Promise<boolean>;
+    /** Saves the question, or removes it if already saved. Resolves to the new state. */
+    toggle(q: { questionId: string; classId: ClassId; subject: string }): Promise<boolean>;
+    remove(questionId: string): Promise<void>;
+  };
   notes: {
     get(paperKey: string): Promise<Note | null>;
     upsert(paperKey: string, body: string): Promise<Note>;
@@ -48,13 +59,37 @@ export interface StudentRepo {
     answers(attemptId: string): Promise<AttemptAnswer[]>;
     answer(attemptId: string, a: Pick<AttemptAnswer, "questionId" | "selectedOptionId" | "isCorrect">): Promise<AttemptAnswer>;
   };
+  /**
+   * Study plans and everything hanging off them: chapters → topics → scheduled tasks, plus the
+   * study sessions that record minutes. `remove` cascades to all four.
+   */
   plans: {
     list(): Promise<StudyPlan[]>;
-    save(plan: Omit<StudyPlan, "id" | "createdAt" | "updatedAt" | "userId"> & { id?: string }): Promise<StudyPlan>;
+    save(plan: Omit<Upsert<StudyPlan>, "userId">): Promise<StudyPlan>;
     remove(id: string): Promise<void>;
+
+    chapters(planId: string): Promise<StudyChapter[]>;
+    saveChapter(chapter: Upsert<StudyChapter>): Promise<StudyChapter>;
+    saveChapters(chapters: Upsert<StudyChapter>[]): Promise<StudyChapter[]>;
+    /** Also removes the chapter's topics and any task pointing at them. */
+    removeChapter(id: string): Promise<void>;
+
+    topics(planId: string): Promise<StudyTopic[]>;
+    saveTopic(topic: Upsert<StudyTopic>): Promise<StudyTopic>;
+    saveTopics(topics: Upsert<StudyTopic>[]): Promise<StudyTopic[]>;
+    /** Also removes any task pointing at the topic. */
+    removeTopic(id: string): Promise<void>;
+
     tasks(planId: string): Promise<StudyTask[]>;
-    saveTask(task: Omit<StudyTask, "id" | "createdAt" | "updatedAt"> & { id?: string }): Promise<StudyTask>;
+    saveTask(task: Upsert<StudyTask>): Promise<StudyTask>;
+    /** One commit for a whole generated schedule. */
+    saveTasks(tasks: Upsert<StudyTask>[]): Promise<StudyTask[]>;
     removeTask(id: string): Promise<void>;
+    removeTasks(ids: string[]): Promise<void>;
+
+    sessions(planId: string): Promise<StudySession[]>;
+    logSession(session: Upsert<StudySession>): Promise<StudySession>;
+    removeSession(id: string): Promise<void>;
   };
 
   exportAll(): Promise<StudentDataExport>;

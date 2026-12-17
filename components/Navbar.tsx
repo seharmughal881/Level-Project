@@ -12,6 +12,8 @@ const LINKS = [
   { href: "/demo", label: "Video" },
   { href: "/login", label: "Trial Account" },
   { href: "/past-papers", label: "Past Papers" },
+  { href: "/repeated-questions", label: "Repeated Questions" },
+  { href: "/mock-tests", label: "Mock Tests" },
   { href: "/student", label: "Student Zone" },
   { href: "/contact", label: "Contact" },
 ];
