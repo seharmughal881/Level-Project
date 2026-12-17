@@ -1,7 +1,7 @@
 // The one contract UI code talks to for student data. Implementations: LocalRepo over
 // localStorage (ships now) or IndexedDB, and later an API-backed repo. Components must
 // import from "@/lib/data" and never touch storage directly.
-import type { Attempt, AttemptAnswer, Bookmark, Completion, Note, PaperView, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
+import type { Attempt, AttemptAnswer, Award, Bookmark, Completion, Note, PaperView, Revision, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
 
 export type Unsubscribe = () => void;
 export type ProfileInput = Partial<Omit<StudentProfile, "id" | "createdAt" | "updatedAt">>;
@@ -35,6 +35,7 @@ export interface StudentRepo {
     remove(paperKey: string): Promise<void>;
   };
   notes: {
+    list(): Promise<Note[]>;
     get(paperKey: string): Promise<Note | null>;
     upsert(paperKey: string, body: string): Promise<Note>;
     remove(paperKey: string): Promise<void>;
@@ -47,6 +48,21 @@ export interface StudentRepo {
     remove(id: string): Promise<void>;
     answers(attemptId: string): Promise<AttemptAnswer[]>;
     answer(attemptId: string, a: Pick<AttemptAnswer, "questionId" | "selectedOptionId" | "isCorrect">): Promise<AttemptAnswer>;
+  };
+  awards: {
+    list(): Promise<Award[]>;
+    /**
+     * Records badges the student has earned. Ids already awarded are skipped, so this is safe to
+     * call on every page load; it resolves to the awards it actually created.
+     */
+    grant(badgeIds: readonly string[]): Promise<Award[]>;
+  };
+  revisions: {
+    list(): Promise<Revision[]>;
+    /** The student says they have just revised this paper; bumps its counter. */
+    markRevised(paperKey: string): Promise<Revision>;
+    /** Hide this paper's revision reminder until the given ISO date (YYYY-MM-DD). */
+    snooze(paperKey: string, untilDate: string): Promise<Revision>;
   };
   plans: {
     list(): Promise<StudyPlan[]>;

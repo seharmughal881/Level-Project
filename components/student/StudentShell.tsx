@@ -5,18 +5,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { GraduationCap, LayoutDashboard, Library as LibraryIcon, Settings } from "lucide-react";
+import { Award, BarChart3, GraduationCap, LayoutDashboard, Library as LibraryIcon, Settings, Sparkles, TrendingUp } from "lucide-react";
 import { useRepoQuery, type StudentProfile } from "@/lib/data";
 import Dashboard from "./Dashboard";
 import Library from "./Library";
 import ProfileForm from "./ProfileForm";
 import SettingsPanel from "./SettingsPanel";
+import DailyChallenge from "./engagement/DailyChallenge";
+import EngagementPanel from "./engagement/EngagementPanel";
 import { ErrorState, Skeleton } from "./ui";
 
-export type StudentPage = "dashboard" | "library" | "settings";
+export type StudentPage = "dashboard" | "challenge" | "progress" | "achievements" | "stats" | "library" | "settings";
 
 const TABS = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/student/challenge", label: "Daily challenge", icon: Sparkles },
+  { href: "/student/progress", label: "Progress", icon: TrendingUp },
+  { href: "/student/achievements", label: "Achievements", icon: Award },
+  { href: "/student/stats", label: "Statistics", icon: BarChart3 },
   { href: "/student/library", label: "My papers", icon: LibraryIcon },
   { href: "/student/settings", label: "Settings", icon: Settings },
 ];
@@ -24,6 +30,11 @@ const TABS = [
 function Page({ page, profile }: { page: StudentPage; profile: StudentProfile }) {
   if (page === "library") return <Suspense fallback={<Skeleton className="h-40" />}><Library profile={profile} /></Suspense>;
   if (page === "settings") return <SettingsPanel profile={profile} />;
+  if (page === "challenge") return <DailyChallenge profile={profile} />;
+  // The progress page reads its sub-tab from the query string, so it needs a Suspense boundary.
+  if (page === "progress") return <Suspense fallback={<Skeleton className="h-64" />}><EngagementPanel profile={profile} view="progress" /></Suspense>;
+  if (page === "achievements") return <EngagementPanel profile={profile} view="achievements" />;
+  if (page === "stats") return <EngagementPanel profile={profile} view="stats" />;
   return <Dashboard profile={profile} />;
 }
 

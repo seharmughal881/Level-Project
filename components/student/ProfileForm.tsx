@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 import { getRepo, type ProfileInput, type StudentProfile } from "@/lib/data";
 import { groupSubjects } from "@/lib/papers/model";
+import { suggestedWeeklyTarget } from "@/lib/engagement/goals";
 import { BOARDS, CLASSES, SUBJECTS, isClassId, type ClassId } from "@/lib/papers/taxonomy";
 
 export default function ProfileForm({ initial, onSaved, submitLabel = "Save" }: { initial: StudentProfile | null; onSaved?: (p: StudentProfile) => void; submitLabel?: string }) {
@@ -13,6 +14,8 @@ export default function ProfileForm({ initial, onSaved, submitLabel = "Save" }: 
   const [subjects, setSubjects] = useState<string[]>(initial?.subjects ?? []);
   const [examDate, setExamDate] = useState(initial?.examDate ?? "");
   const [dailyTarget, setDailyTarget] = useState(initial?.dailyTarget ?? 2);
+  const [weeklyTarget, setWeeklyTarget] = useState(initial?.weeklyTarget ?? suggestedWeeklyTarget(initial?.dailyTarget ?? 2));
+  const [revisionReminders, setRevisionReminders] = useState(initial?.revisionReminders !== false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -26,7 +29,16 @@ export default function ProfileForm({ initial, onSaved, submitLabel = "Save" }: 
     if (!name.trim()) return setError("Please enter your name.");
     if (!classId) return setError("Please choose your class.");
     if (subjects.length === 0) return setError("Pick at least one subject you are preparing.");
-    const patch: ProfileInput = { name: name.trim(), classId, board: board || undefined, subjects, examDate: examDate || undefined, dailyTarget: Math.max(1, Math.min(20, Math.round(dailyTarget) || 1)) };
+    const patch: ProfileInput = {
+      name: name.trim(),
+      classId,
+      board: board || undefined,
+      subjects,
+      examDate: examDate || undefined,
+      dailyTarget: Math.max(1, Math.min(20, Math.round(dailyTarget) || 1)),
+      weeklyTarget: Math.max(1, Math.min(100, Math.round(weeklyTarget) || 1)),
+      revisionReminders,
+    };
     setSaving(true);
     try { const p = await getRepo().profile.save(patch); setSaved(true); onSaved?.(p); }
     catch (err) { setError(err instanceof Error ? err.message : "Could not save your profile."); }
@@ -101,6 +113,24 @@ export default function ProfileForm({ initial, onSaved, submitLabel = "Save" }: 
             <span className="w-24 text-sm font-semibold text-gray-800">{dailyTarget} paper{dailyTarget === 1 ? "" : "s"}/day</span>
           </div>
           <span className="mt-1 block text-xs text-gray-500">Past papers to study each day.</span>
+        </label>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-gray-700">Weekly goal</span>
+          <div className="flex items-center gap-3">
+            <input type="range" min={1} max={40} value={weeklyTarget} onChange={(e) => setWeeklyTarget(Number(e.target.value))} className="flex-1 accent-[#2f855a]" aria-label="Papers per week" />
+            <span className="w-24 text-sm font-semibold text-gray-800">{weeklyTarget}/week</span>
+          </div>
+          <span className="mt-1 block text-xs text-gray-500">What a good week looks like for you. Suggested: {suggestedWeeklyTarget(dailyTarget)} for a {dailyTarget}-a-day target.</span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-white p-3">
+          <input type="checkbox" checked={revisionReminders} onChange={(e) => setRevisionReminders(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#2f855a]" />
+          <span>
+            <span className="block text-sm font-medium text-gray-700">Revision reminders</span>
+            <span className="mt-0.5 block text-xs text-gray-500">Bring a completed paper back after 3, 10, 30 and 90 days. Any reminder can be snoozed.</span>
+          </span>
         </label>
       </div>
 

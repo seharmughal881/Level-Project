@@ -5,13 +5,14 @@
 import type { StoreSpec } from "./idb";
 import type { ProfileInput, StudentRepo } from "./repo";
 import type { Tables } from "./storage";
-import type { Attempt, AttemptAnswer, BaseRecord, Bookmark, Completion, Note, PaperView, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
+import type { Attempt, AttemptAnswer, Award, BaseRecord, Bookmark, Completion, Note, PaperView, Revision, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
 
 export const DB_NAME = "paktestpro-student";
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 export const S = {
   profile: "profile", views: "views", completions: "completions", bookmarks: "bookmarks", notes: "notes",
   attempts: "attempts", answers: "attemptAnswers", plans: "plans", tasks: "tasks",
+  awards: "awards", revisions: "revisions",
 } as const;
 export const STORE_NAMES: readonly string[] = Object.values(S);
 
@@ -26,6 +27,8 @@ export const STORE_SPECS: StoreSpec[] = [
   { name: S.answers, keyPath: "id", indexes: [{ name: "attemptId", keyPath: "attemptId" }] },
   { name: S.plans, keyPath: "id", indexes: [{ name: "userId", keyPath: "userId" }] },
   { name: S.tasks, keyPath: "id", indexes: [{ name: "planId", keyPath: "planId" }, { name: "date", keyPath: "date" }] },
+  { name: S.awards, keyPath: "id", indexes: [{ name: "badgeId", keyPath: "badgeId", unique: true }, { name: "userId", keyPath: "userId" }] },
+  { name: S.revisions, keyPath: "id", indexes: [{ name: "paperKey", keyPath: "paperKey", unique: true }, { name: "userId", keyPath: "userId" }] },
 ];
 
 const EVENT = "ptp-student-change";
@@ -56,10 +59,13 @@ export class LocalRepo implements StudentRepo {
     get: async (): Promise<StudentProfile | null> => (await this.t.getAll<StudentProfile>(S.profile))[0] ?? null,
     save: async (patch: ProfileInput): Promise<StudentProfile> => {
       const cur = await this.profile.get();
-      const base: Omit<StudentProfile, keyof BaseRecord> = cur ?? { name: "", subjects: [], dailyTarget: 2 };
+      const base: Omit<StudentProfile, keyof BaseRecord> = cur ?? { name: "", subjects: [], dailyTarget: 2, weeklyTarget: 10, revisionReminders: true };
       const next = stamp({ ...base, ...patch }) as StudentProfile;
       if (!Array.isArray(next.subjects)) next.subjects = [];
       if (!(next.dailyTarget >= 1)) next.dailyTarget = 2;
+      // Profiles written before weekly goals existed carry neither field; fill them in on first save.
+      if (!(next.weeklyTarget >= 1)) next.weeklyTarget = next.dailyTarget * 5;
+      if (typeof next.revisionReminders !== "boolean") next.revisionReminders = true;
       await this.t.put(S.profile, next);
       this.notify();
       return next;
@@ -106,6 +112,7 @@ export class LocalRepo implements StudentRepo {
   };
 
   notes = {
+    list: () => this.t.getAll<Note>(S.notes),
     get: async (paperKey: string) => (await this.byKey<Note>(S.notes, paperKey)) ?? null,
     upsert: async (paperKey: string, body: string) => {
       const cur = await this.notes.get(paperKey);
@@ -152,6 +159,43 @@ export class LocalRepo implements StudentRepo {
     },
   };
 
+  awards = {
+    list: () => this.t.getAll<Award>(S.awards),
+    grant: async (badgeIds: readonly string[]) => {
+      const held = new Set((await this.t.getAll<Award>(S.awards)).map((a) => a.badgeId));
+      const fresh = [...new Set(badgeIds)].filter((id) => id && !held.has(id));
+      if (fresh.length === 0) return [];
+      const userId = await this.userId();
+      const earnedAt = now();
+      const created = fresh.map((badgeId) => stamp({ userId, badgeId, earnedAt }) as Award);
+      for (const a of created) await this.t.put(S.awards, a);
+      this.notify();
+      return created;
+    },
+  };
+
+  revisions = {
+    list: () => this.t.getAll<Revision>(S.revisions),
+    markRevised: async (paperKey: string) => {
+      const cur = await this.byKey<Revision>(S.revisions, paperKey);
+      const next = stamp(
+        cur
+          ? { ...cur, revisedAt: now(), count: cur.count + 1, snoozedUntil: undefined }
+          : { userId: await this.userId(), paperKey, revisedAt: now(), count: 1 },
+      ) as Revision;
+      await this.t.put(S.revisions, next);
+      this.notify();
+      return next;
+    },
+    snooze: async (paperKey: string, untilDate: string) => {
+      const cur = await this.byKey<Revision>(S.revisions, paperKey);
+      const next = stamp(cur ? { ...cur, snoozedUntil: untilDate } : { userId: await this.userId(), paperKey, snoozedUntil: untilDate, count: 0 }) as Revision;
+      await this.t.put(S.revisions, next);
+      this.notify();
+      return next;
+    },
+  };
+
   plans = {
     list: () => this.t.getAll<StudyPlan>(S.plans),
     save: async (plan: Omit<StudyPlan, "id" | "createdAt" | "updatedAt" | "userId"> & { id?: string }) => {
@@ -179,7 +223,7 @@ export class LocalRepo implements StudentRepo {
 
   async exportAll(): Promise<StudentDataExport> {
     return {
-      version: 2,
+      version: 3,
       exportedAt: now(),
       profile: await this.profile.get(),
       views: await this.t.getAll<PaperView>(S.views),
@@ -190,11 +234,15 @@ export class LocalRepo implements StudentRepo {
       attemptAnswers: await this.t.getAll<AttemptAnswer>(S.answers),
       plans: await this.t.getAll<StudyPlan>(S.plans),
       tasks: await this.t.getAll<StudyTask>(S.tasks),
+      awards: await this.t.getAll<Award>(S.awards),
+      revisions: await this.t.getAll<Revision>(S.revisions),
     };
   }
 
   async importAll(data: StudentDataExport, mode: "replace" | "merge"): Promise<void> {
-    if (!data || typeof data !== "object" || data.version !== 2) throw new Error("This file is not a PakTestPro student backup.");
+    // Version 2 backups predate badges and revision reminders; they restore with those stores empty.
+    const version = (data as { version?: number } | null)?.version;
+    if (!data || typeof data !== "object" || (version !== 2 && version !== 3)) throw new Error("This file is not a PakTestPro student backup.");
     const merge = async <T extends BaseRecord>(store: string, incoming: T[] | undefined): Promise<T[]> => {
       const inc = Array.isArray(incoming) ? incoming : [];
       if (mode === "replace") return inc;
@@ -213,6 +261,8 @@ export class LocalRepo implements StudentRepo {
       [S.answers]: await merge(S.answers, data.attemptAnswers),
       [S.plans]: await merge(S.plans, data.plans),
       [S.tasks]: await merge(S.tasks, data.tasks),
+      [S.awards]: await merge(S.awards, data.awards),
+      [S.revisions]: await merge(S.revisions, data.revisions),
     });
     this.notify();
   }

@@ -21,6 +21,10 @@ export interface StudentProfile extends BaseRecord {
   examDate?: string;
   /** Papers the student aims to study per day. */
   dailyTarget: number;
+  /** Papers the student aims to study per week. Defaults to five days of the daily target. */
+  weeklyTarget: number;
+  /** Whether spaced revision reminders are shown. Default true. */
+  revisionReminders: boolean;
 }
 
 /** One row per paper the student has opened; updated on every visit. */
@@ -50,6 +54,30 @@ export interface Note extends BaseRecord {
   userId: string;
   paperKey: string;
   body: string;
+}
+
+/**
+ * A badge the student has earned. Only ever written once the activity that earns it has
+ * actually happened (see lib/engagement/badges.ts); `earnedAt` is kept so the date never moves
+ * and so a badge is never silently un-awarded when a paper is deleted from the history.
+ */
+export interface Award extends BaseRecord {
+  userId: string;
+  /** Id of a badge in the catalogue. Unknown ids are ignored, so the catalogue can change. */
+  badgeId: string;
+  earnedAt: string;
+}
+
+/** The student's revision of a paper they had already completed, and any snooze they set. */
+export interface Revision extends BaseRecord {
+  userId: string;
+  paperKey: string;
+  /** Last time the student said they revised it. Absent when the row only holds a snooze. */
+  revisedAt?: string;
+  /** ISO date (YYYY-MM-DD). The reminder for this paper stays hidden until that day. */
+  snoozedUntil?: string;
+  /** How many times it has been revised. */
+  count: number;
 }
 
 export type AttemptKind = "paper_practice" | "quiz";
@@ -92,7 +120,7 @@ export interface StudyTask extends BaseRecord {
 
 /** Everything a device holds, for export/import and for the future one-time upload to a backend. */
 export interface StudentDataExport {
-  version: 2;
+  version: 3;
   exportedAt: string;
   profile: StudentProfile | null;
   views: PaperView[];
@@ -103,4 +131,6 @@ export interface StudentDataExport {
   attemptAnswers: AttemptAnswer[];
   plans: StudyPlan[];
   tasks: StudyTask[];
+  awards: Award[];
+  revisions: Revision[];
 }

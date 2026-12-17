@@ -8,6 +8,7 @@ import { loadIndex } from "@/lib/papers/search";
 import { viewerPath } from "@/lib/papers/model";
 import { getBoard, getSubject, CLASSES } from "@/lib/papers/taxonomy";
 import { Bar, Card, EmptyState, ErrorState, PaperLink, ProgressRing, Skeleton, fmtWhen } from "./ui";
+import DashboardWidgets from "./engagement/DashboardWidgets";
 
 export default function Dashboard({ profile }: { profile: StudentProfile }) {
   const { data, loading, error, reload } = useRepoQuery(async (repo) => {
@@ -88,6 +89,8 @@ export default function Dashboard({ profile }: { profile: StudentProfile }) {
         <Stat icon={<BookMarked size={18} />} label="Saved papers" value={bookmarks.length} hint="Bookmarked for later" tone="amber" />
         <Stat icon={<Flame size={18} />} label="Day streak" value={dayStreak} hint={dayStreak ? "Keep it going" : "Study today to start"} tone="orange" />
       </div>
+
+      <DashboardWidgets profile={profile} />
 
       {noActivity && (
         <EmptyState icon={<BookOpen size={22} />} title="No activity yet" body="Open a past paper from your class and it will show up here. Mark it completed when you have solved it." cta={{ href: `/past-papers/${profile.classId}`, label: `Browse ${cls?.label} papers` }} />
