@@ -253,7 +253,7 @@ await (async () => {
   /* ================= export / import ================= */
   group("export and import");
   const dump = await repo.exportAll();
-  eq(dump.version, 4, "the export declares version 4");
+  eq(dump.version, 5, "the export declares the current schema version");
   ok(Array.isArray(dump.chapters) && Array.isArray(dump.topics) && Array.isArray(dump.sessions), "planner rows are included");
   const counts = [dump.chapters.length, dump.topics.length, dump.tasks.length, dump.sessions.length];
   await repo.importAll(dump, "replace");

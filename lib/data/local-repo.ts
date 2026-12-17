@@ -6,15 +6,16 @@ import type { ClassId } from "@/lib/papers/taxonomy";
 import type { StoreSpec } from "./idb";
 import type { ProfileInput, StudentRepo, Upsert } from "./repo";
 import type { Tables } from "./storage";
-import type { Attempt, AttemptAnswer, BaseRecord, Bookmark, Completion, Note, PaperView, QuestionBookmark, StudentDataExport, StudentProfile, StudyChapter, StudyPlan, StudySession, StudyTask, StudyTopic } from "./types";
+import type { Attempt, AttemptAnswer, Award, BaseRecord, Bookmark, Completion, Note, PaperView, QuestionBookmark, Revision, StudentDataExport, StudentProfile, StudyChapter, StudyPlan, StudySession, StudyTask, StudyTopic } from "./types";
 
 export const DB_NAME = "paktestpro-student";
-export const DB_VERSION = 4; // 4 adds the planner stores: chapters, topics, sessions
+export const DB_VERSION = 5; // 3 question bookmarks · 4 planner stores (chapters, topics, sessions) · 5 awards, revisions
 export const S = {
   profile: "profile", views: "views", completions: "completions", bookmarks: "bookmarks", notes: "notes",
   questionBookmarks: "questionBookmarks",
   attempts: "attempts", answers: "attemptAnswers", plans: "plans", tasks: "tasks",
   chapters: "chapters", topics: "topics", sessions: "sessions",
+  awards: "awards", revisions: "revisions",
 } as const;
 export const STORE_NAMES: readonly string[] = Object.values(S);
 
@@ -33,6 +34,8 @@ export const STORE_SPECS: StoreSpec[] = [
   { name: S.chapters, keyPath: "id", indexes: [{ name: "planId", keyPath: "planId" }, { name: "subject", keyPath: "subject" }] },
   { name: S.topics, keyPath: "id", indexes: [{ name: "planId", keyPath: "planId" }, { name: "chapterId", keyPath: "chapterId" }, { name: "subject", keyPath: "subject" }] },
   { name: S.sessions, keyPath: "id", indexes: [{ name: "planId", keyPath: "planId" }, { name: "date", keyPath: "date" }] },
+  { name: S.awards, keyPath: "id", indexes: [{ name: "badgeId", keyPath: "badgeId", unique: true }, { name: "userId", keyPath: "userId" }] },
+  { name: S.revisions, keyPath: "id", indexes: [{ name: "paperKey", keyPath: "paperKey", unique: true }, { name: "userId", keyPath: "userId" }] },
 ];
 
 const EVENT = "ptp-student-change";
@@ -42,6 +45,19 @@ const stamp = <T extends object>(r: T): T & BaseRecord => {
   const b = r as Partial<BaseRecord>;
   return { ...r, id: b.id ?? uuid(), createdAt: b.createdAt ?? now(), updatedAt: now() };
 };
+
+/**
+ * Fills in anything a stored profile is missing. Fields were added to StudentProfile over time,
+ * so a record saved by an older build is a valid record with holes in it, not a broken one.
+ */
+function withProfileDefaults<T extends StudentProfile>(p: T): T {
+  const next = { ...p };
+  if (!Array.isArray(next.subjects)) next.subjects = [];
+  if (!(next.dailyTarget >= 1)) next.dailyTarget = 2;
+  if (!(next.weeklyTarget >= 1)) next.weeklyTarget = Math.max(1, Math.round(next.dailyTarget * 5));
+  if (typeof next.revisionReminders !== "boolean") next.revisionReminders = true;
+  return next;
+}
 
 export class LocalRepo implements StudentRepo {
   constructor(private readonly t: Tables) {}
@@ -62,13 +78,18 @@ export class LocalRepo implements StudentRepo {
   private byQuestion(questionId: string) { return this.t.getAllBy<QuestionBookmark>(S.questionBookmarks, "questionId", questionId).then((r) => r[0]); }
 
   profile = {
-    get: async (): Promise<StudentProfile | null> => (await this.t.getAll<StudentProfile>(S.profile))[0] ?? null,
+    // Normalised on the way out as well as in. A profile written before weekly goals existed
+    // carries neither field, and a reader that trusted the stored shape would compute NaN from
+    // an undefined target. Saving repairs the stored record; reading repairs what callers see
+    // whether or not a save has happened yet.
+    get: async (): Promise<StudentProfile | null> => {
+      const row = (await this.t.getAll<StudentProfile>(S.profile))[0];
+      return row ? withProfileDefaults(row) : null;
+    },
     save: async (patch: ProfileInput): Promise<StudentProfile> => {
       const cur = await this.profile.get();
-      const base: Omit<StudentProfile, keyof BaseRecord> = cur ?? { name: "", subjects: [], dailyTarget: 2 };
-      const next = stamp({ ...base, ...patch }) as StudentProfile;
-      if (!Array.isArray(next.subjects)) next.subjects = [];
-      if (!(next.dailyTarget >= 1)) next.dailyTarget = 2;
+      const base: Omit<StudentProfile, keyof BaseRecord> = cur ?? { name: "", subjects: [], dailyTarget: 2, weeklyTarget: 10, revisionReminders: true };
+      const next = withProfileDefaults(stamp({ ...base, ...patch }) as StudentProfile);
       await this.t.put(S.profile, next);
       this.notify();
       return next;
@@ -128,6 +149,7 @@ export class LocalRepo implements StudentRepo {
   };
 
   notes = {
+    list: () => this.t.getAll<Note>(S.notes),
     get: async (paperKey: string) => (await this.byKey<Note>(S.notes, paperKey)) ?? null,
     upsert: async (paperKey: string, body: string) => {
       const cur = await this.notes.get(paperKey);
@@ -200,6 +222,53 @@ export class LocalRepo implements StudentRepo {
     return (await this.t.getAll<StudyTask>(S.tasks)).filter((t) => t.topicId && set.has(t.topicId)).map((t) => t.id);
   }
 
+  awards = {
+    // Deduped on read: localStorage has no unique index, so two tabs granting the same badge in
+    // the same instant can both write it. One badge is earned once however many rows exist.
+    list: async () => {
+      const rows = (await this.t.getAll<Award>(S.awards)).sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
+      const seen = new Set<string>();
+      return rows.filter((a) => {
+        if (seen.has(a.badgeId)) return false;
+        seen.add(a.badgeId);
+        return true;
+      });
+    },
+    grant: async (badgeIds: readonly string[]) => {
+      const held = new Set((await this.t.getAll<Award>(S.awards)).map((a) => a.badgeId));
+      const fresh = [...new Set(badgeIds)].filter((id) => id && !held.has(id));
+      if (fresh.length === 0) return [];
+      const userId = await this.userId();
+      const earnedAt = now();
+      const created = fresh.map((badgeId) => stamp({ userId, badgeId, earnedAt }) as Award);
+      for (const a of created) await this.t.put(S.awards, a);
+      this.notify();
+      return created;
+    },
+  };
+
+  revisions = {
+    list: () => this.t.getAll<Revision>(S.revisions),
+    markRevised: async (paperKey: string) => {
+      const cur = await this.byKey<Revision>(S.revisions, paperKey);
+      const next = stamp(
+        cur
+          ? { ...cur, revisedAt: now(), count: cur.count + 1, snoozedUntil: undefined }
+          : { userId: await this.userId(), paperKey, revisedAt: now(), count: 1 },
+      ) as Revision;
+      await this.t.put(S.revisions, next);
+      this.notify();
+      return next;
+    },
+    snooze: async (paperKey: string, untilDate: string) => {
+      const cur = await this.byKey<Revision>(S.revisions, paperKey);
+      const next = stamp(cur ? { ...cur, snoozedUntil: untilDate } : { userId: await this.userId(), paperKey, snoozedUntil: untilDate, count: 0 }) as Revision;
+      await this.t.put(S.revisions, next);
+      this.notify();
+      return next;
+    },
+  };
+
   plans = {
     list: () => this.t.getAll<StudyPlan>(S.plans),
     save: async (plan: Omit<Upsert<StudyPlan>, "userId">) => {
@@ -252,7 +321,7 @@ export class LocalRepo implements StudentRepo {
 
   async exportAll(): Promise<StudentDataExport> {
     return {
-      version: 4,
+      version: 5,
       exportedAt: now(),
       profile: await this.profile.get(),
       views: await this.t.getAll<PaperView>(S.views),
@@ -267,13 +336,15 @@ export class LocalRepo implements StudentRepo {
       chapters: await this.t.getAll<StudyChapter>(S.chapters),
       topics: await this.t.getAll<StudyTopic>(S.topics),
       sessions: await this.t.getAll<StudySession>(S.sessions),
+      awards: await this.t.getAll<Award>(S.awards),
+      revisions: await this.t.getAll<Revision>(S.revisions),
     };
   }
 
   async importAll(data: StudentDataExport, mode: "replace" | "merge"): Promise<void> {
-    // Version 2 backups predate question bookmarks and version 3 the planner; the lists they
-    // do not carry import as empty.
-    if (!data || typeof data !== "object" || ![2, 3, 4].includes(data.version)) throw new Error("This file is not a PakTestPro student backup.");
+    // Version 2 backups predate question bookmarks, 3 the planner, 4 badges and revision reminders;
+    // the lists a backup does not carry import as empty.
+    if (!data || typeof data !== "object" || ![2, 3, 4, 5].includes((data as { version?: number }).version as number)) throw new Error("This file is not a PakTestPro student backup.");
     const merge = async <T extends BaseRecord>(store: string, incoming: T[] | undefined): Promise<T[]> => {
       const inc = Array.isArray(incoming) ? incoming : [];
       if (mode === "replace") return inc;
@@ -296,6 +367,8 @@ export class LocalRepo implements StudentRepo {
       [S.chapters]: await merge(S.chapters, data.chapters),
       [S.topics]: await merge(S.topics, data.topics),
       [S.sessions]: await merge(S.sessions, data.sessions),
+      [S.awards]: await merge(S.awards, data.awards),
+      [S.revisions]: await merge(S.revisions, data.revisions),
     });
     this.notify();
   }

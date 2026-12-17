@@ -206,6 +206,55 @@ All numbers come from recorded activity. "Preparation scope" = papers of the stu
 
 `StudentRepo` (`repo.ts`) is the only contract UI code may use. `LocalRepo` (`local-repo.ts`) implements it over `Tables` (`storage.ts`), a table-shaped storage service with two backends: **localStorage** (default) and **IndexedDB** (`idb.ts`; opt in with `localStorage.setItem("ptp.student.backend", "idb")` before first use). Records (`types.ts`) carry UUID ids and ISO timestamps and reference papers by their `class/subject/year/board` key, so they map one-to-one onto database tables; `exportAll` / `importAll` move a device's data. The planner adds three stores — `chapters`, `topics` and `sessions` (the study log) — and extra optional fields on `StudyPlan` and `StudyTask`; removing a plan, chapter or topic cascades to everything below it, and the backup is now version 4 (version 2 and 3 backups still import, with the planner empty). Dashboard numbers are pure functions in `metrics.ts`, and the planner's own rules are pure functions in `lib/planner/`. `getRepo()` and the `useRepoQuery` hook (loading / error / data) live in `index.ts`.
 
+## Student engagement (`lib/engagement/`)
+
+Brings students back without inventing anything. Every figure, badge and reminder is derived from
+records the student actually created on their own device; there are **no leaderboards, no ranks and
+no other students anywhere in the feature**, and nothing is seeded, estimated or back-filled.
+
+| Route | Shows |
+|---|---|
+| `/student` | dashboard, plus the question of the day, this week's goal, the streak and anything due for revision |
+| `/student/challenge` | the Daily Question Challenge |
+| `/student/progress` | `?tab=subjects` subject completion · `?tab=goals` weekly goal, streak and milestones · `?tab=revision` revision schedule |
+| `/student/achievements` | badges and the completed-paper milestone track |
+| `/student/stats` | personal learning statistics |
+| `/api/daily-challenge` | the day's questions for one class and subject list (the question bank is server-side only) |
+
+**Daily Question Challenge.** Questions come from the past-paper question bank (`lib/questions`), so
+they are real board questions with a record of how often each has appeared. Most of that bank is
+short/long answer and carries **no answer key**, because the bank will not invent one — so those
+questions are attempted and then *self-marked* ("I could answer this" / "needs revision"), and that
+rating is stored and reported as a self-rating, never as a score. Only an MCQ whose correct option
+the bank can cite from a marking scheme is auto-marked. The set is deterministic: the pool is
+ordered once per class and subject list, then walked forward one window per day, so reloading does
+not reshuffle it and a student sees new questions each day until the pool is used up. Where the bank
+does not reach a student's subjects yet, the challenge says so instead of filling the gap.
+
+**Streaks, goals and reminders.** A day counts when a paper was opened, completed or revised, or the
+daily challenge was finished. Weeks run Monday–Sunday; the week in progress is deliberately excluded
+from "weeks met" so the figure cannot go down again on Monday. Revision follows an expanding
+schedule (3, 10, 30, 90 days) that re-bases on any genuine contact with the paper, and the round
+only advances when the student says they revised it, so the schedule cannot claim revision that did
+not happen. Every reminder can be snoozed, and the whole feature can be switched off in settings.
+
+**Badges.** Every badge in `badges.ts` is `value >= target` over the engagement summary, which is why
+a locked badge can show its real progress and why none can be awarded without a number behind it.
+Awards are written once and kept (`Award` in `lib/data`), so deleting a paper from the history does
+not silently take a badge back. The only thing that ever appears unasked is one dismissible line on
+the dashboard; there is no pop-up, no sound and no animation on arrival, and movement is suppressed
+under `prefers-reduced-motion`.
+
+- Pure logic (unit-testable, no storage, no React): `activity.ts` (days, streaks, calendar),
+  `goals.ts` (weeks), `revision.ts` (spaced schedule), `badges.ts` (catalogue), `challenge.ts`
+  (selection + reading attempts), `summary.ts` (one pass that every panel reads from)
+- Client entry point: `lib/engagement/index.ts` — `useEngagement(profile)`
+- Server-only bridge to the question bank: `lib/engagement/question-source.ts`
+- UI: `components/student/engagement/`
+- Storage: two new stores, `awards` and `revisions` (`lib/data`), and `weeklyTarget` /
+  `revisionReminders` on the profile. The backup format is now version 3; version 2 backups still
+  restore, with those stores empty.
+
 ## Layout
 
 ```
@@ -222,6 +271,7 @@ app/
   login/                   portal: layout.tsx guards every /login/dashboard/* route
 components/
   papers/                  PaperBrowser (filters + cards), PaperScanViewer, SolvedList, PaperBuilder (select + save), PageHeading
+  student/engagement/      daily challenge, streak, weekly goal, achievements, revision reminders, statistics
   student/                 StudentShell, Dashboard, Library, SettingsPanel, ProfileForm, PaperActions, ui
   planner/                 Planner shell + Setup, Today, Calendar, Syllabus, Revision, Progress, Settings views, actions
   questions/               QuestionFilters, QuestionList, TopicFrequencyTable, EvidenceNotice
