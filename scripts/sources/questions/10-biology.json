@@ -1,0 +1,293 @@
+{
+  "class": 10,
+  "subject": "biology",
+  "status": "sample",
+  "curator": "PakTestPro (seed dataset)",
+  "sourceNote": "Seed dataset built to exercise the question-bank pipeline. The chapters and topics follow the Punjab Board 10th Biology scheme of studies, and every appearance below cites a paper the archive really holds, but NO record has been checked against the original paper yet. Until a curator opens each paper and adds verifiedAt, these counts describe this dataset only and say nothing about which questions the boards actually repeat.",
+  "updatedAt": "2026-12-17",
+
+  "chapters": [
+    {
+      "slug": "gaseous-exchange",
+      "number": 10,
+      "name": "Gaseous Exchange",
+      "topics": [
+        { "slug": "gaseous-exchange-in-plants", "name": "Gaseous exchange in plants" },
+        { "slug": "human-respiratory-system", "name": "Human respiratory system" },
+        { "slug": "respiratory-disorders", "name": "Respiratory disorders" }
+      ]
+    },
+    {
+      "slug": "homeostasis",
+      "number": 11,
+      "name": "Homeostasis",
+      "topics": [
+        { "slug": "homeostasis-in-plants", "name": "Homeostasis in plants" },
+        { "slug": "urinary-system", "name": "Urinary system and nephron" },
+        { "slug": "kidney-disorders", "name": "Kidney disorders and dialysis" }
+      ]
+    },
+    {
+      "slug": "coordination-and-control",
+      "number": 12,
+      "name": "Coordination and Control",
+      "topics": [
+        { "slug": "neurons-and-nerve-impulse", "name": "Neurons and nerve impulse" },
+        { "slug": "reflex-action", "name": "Reflex action and reflex arc" },
+        { "slug": "endocrine-system", "name": "Endocrine system and hormones" }
+      ]
+    },
+    {
+      "slug": "support-and-movement",
+      "number": 13,
+      "name": "Support and Movement",
+      "topics": [
+        { "slug": "human-skeleton", "name": "Human skeleton" },
+        { "slug": "joints-and-muscles", "name": "Joints and muscles" }
+      ]
+    },
+    {
+      "slug": "inheritance",
+      "number": 15,
+      "name": "Inheritance",
+      "topics": [
+        { "slug": "mendel-laws", "name": "Mendel's laws of inheritance" },
+        { "slug": "variation-and-evolution", "name": "Variation and evolution" }
+      ]
+    },
+    {
+      "slug": "biotechnology",
+      "number": 17,
+      "name": "Biotechnology",
+      "topics": [
+        { "slug": "fermentation", "name": "Fermentation" },
+        { "slug": "genetic-engineering", "name": "Genetic engineering" }
+      ]
+    }
+  ],
+
+  "questions": [
+    {
+      "id": "bio10-define-homeostasis",
+      "type": "short",
+      "text": "Define homeostasis.",
+      "marks": 2,
+      "chapter": "homeostasis",
+      "topics": ["homeostasis-in-plants"],
+      "appearances": [
+        { "board": "lahore", "year": 2024, "questionNo": "2(i)", "marks": 2, "source": "ustad360" },
+        { "board": "gujranwala", "year": 2023, "questionNo": "2(ii)", "marks": 2, "source": "ustad360" },
+        { "board": "multan", "year": 2021, "questionNo": "2(i)", "marks": 2, "source": "ustad360" },
+        { "board": "sargodha", "year": 2019, "questionNo": "2(iv)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-nephron-structure",
+      "type": "long",
+      "text": "Describe the structure of a nephron with the help of a labelled diagram.",
+      "marks": 5,
+      "chapter": "homeostasis",
+      "topics": ["urinary-system"],
+      "appearances": [
+        { "board": "lahore", "year": 2023, "questionNo": "5(a)", "marks": 5, "source": "ustad360" },
+        { "board": "rawalpindi", "year": 2022, "questionNo": "5(b)", "marks": 5, "source": "ustad360" },
+        { "board": "bahawalpur", "year": 2018, "questionNo": "5(a)", "marks": 5, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-dialysis",
+      "type": "short",
+      "text": "What is kidney dialysis?",
+      "marks": 2,
+      "chapter": "homeostasis",
+      "topics": ["kidney-disorders"],
+      "appearances": [
+        { "board": "faisalabad", "year": 2024, "questionNo": "3(v)", "marks": 2, "source": "ustad360" },
+        { "board": "sahiwal", "year": 2021, "questionNo": "3(ii)", "marks": 2, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "bio10-stomata-opening",
+      "type": "short",
+      "text": "Write down the mechanism of opening and closing of stomata.",
+      "marks": 3,
+      "chapter": "gaseous-exchange",
+      "topics": ["gaseous-exchange-in-plants"],
+      "appearances": [
+        { "board": "lahore", "year": 2025, "questionNo": "2(vi)", "marks": 3, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2023, "questionNo": "2(v)", "marks": 3, "source": "ustad360" },
+        { "board": "gujranwala", "year": 2020, "questionNo": "3(i)", "marks": 3, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "bio10-stomata-mechanism-dup",
+      "type": "short",
+      "text": "Q.2 Write down the mechanism of opening and closing of stomata.",
+      "marks": 3,
+      "chapter": "gaseous-exchange",
+      "topics": ["gaseous-exchange-in-plants"],
+      "appearances": [
+        { "board": "multan", "year": 2019, "questionNo": "2(iii)", "marks": 3, "source": "ilmkidunya", "note": "Same question; the label Q.2 is stripped by the normaliser so this merges into bio10-stomata-opening." }
+      ]
+    },
+    {
+      "id": "bio10-smoking-effects",
+      "type": "long",
+      "text": "Describe the effects of smoking on the human respiratory system.",
+      "marks": 5,
+      "chapter": "gaseous-exchange",
+      "topics": ["respiratory-disorders", "human-respiratory-system"],
+      "appearances": [
+        { "board": "sargodha", "year": 2024, "questionNo": "6(b)", "marks": 5, "source": "ustad360" },
+        { "board": "lahore", "year": 2021, "questionNo": "6(a)", "marks": 5, "source": "ustad360" },
+        { "board": "bahawalpur", "year": 2019, "questionNo": "6(b)", "marks": 5, "source": "ilmkidunya" },
+        { "board": "rawalpindi", "year": 2017, "questionNo": "6(a)", "marks": 5, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-bronchitis",
+      "type": "short",
+      "text": "Differentiate between bronchitis and emphysema.",
+      "marks": 3,
+      "chapter": "gaseous-exchange",
+      "topics": ["respiratory-disorders"],
+      "appearances": [
+        { "board": "multan", "year": 2022, "questionNo": "3(iv)", "marks": 3, "source": "ustad360" },
+        { "board": "faisalabad", "year": 2018, "questionNo": "3(vi)", "marks": 3, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-reflex-arc",
+      "type": "long",
+      "text": "What is a reflex action? Explain the reflex arc with a diagram.",
+      "marks": 5,
+      "chapter": "coordination-and-control",
+      "topics": ["reflex-action", "neurons-and-nerve-impulse"],
+      "appearances": [
+        { "board": "gujranwala", "year": 2025, "questionNo": "5(b)", "marks": 5, "source": "ustad360" },
+        { "board": "lahore", "year": 2022, "questionNo": "5(a)", "marks": 5, "source": "ustad360" },
+        { "board": "sahiwal", "year": 2020, "questionNo": "5(b)", "marks": 5, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2018, "questionNo": "5(a)", "marks": 5, "source": "ilmkidunya" },
+        { "board": "faisalabad", "year": 2016, "questionNo": "5(b)", "marks": 5, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-define-neuron",
+      "type": "short",
+      "text": "Define neuron and name its types.",
+      "marks": 2,
+      "chapter": "coordination-and-control",
+      "topics": ["neurons-and-nerve-impulse"],
+      "appearances": [
+        { "board": "sargodha", "year": 2023, "questionNo": "2(ii)", "marks": 2, "source": "ustad360" },
+        { "board": "bahawalpur", "year": 2021, "questionNo": "2(iii)", "marks": 2, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "bio10-define-neurons-variant",
+      "type": "short",
+      "text": "Define a neuron and write the names of its types.",
+      "marks": 2,
+      "chapter": "coordination-and-control",
+      "topics": ["neurons-and-nerve-impulse"],
+      "appearances": [
+        { "board": "multan", "year": 2017, "questionNo": "2(v)", "marks": 2, "source": "ilmkidunya", "note": "Reworded version of bio10-define-neuron. Deliberately left unmerged: questions:check reports the pair for a curator to decide on." }
+      ]
+    },
+    {
+      "id": "bio10-hormone-insulin",
+      "type": "mcq",
+      "text": "Which gland secretes insulin?",
+      "marks": 1,
+      "chapter": "coordination-and-control",
+      "topics": ["endocrine-system"],
+      "options": [
+        { "id": "a", "text": "Thyroid" },
+        { "id": "b", "text": "Pancreas" },
+        { "id": "c", "text": "Adrenal" },
+        { "id": "d", "text": "Pituitary" }
+      ],
+      "appearances": [
+        { "board": "lahore", "year": 2024, "questionNo": "1(3)", "marks": 1, "source": "ustad360" },
+        { "board": "gujranwala", "year": 2022, "questionNo": "1(7)", "marks": 1, "source": "ustad360" },
+        { "board": "rawalpindi", "year": 2019, "questionNo": "1(2)", "marks": 1, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-joint-types",
+      "type": "short",
+      "text": "Name the types of joints found in the human body.",
+      "marks": 2,
+      "chapter": "support-and-movement",
+      "topics": ["joints-and-muscles"],
+      "appearances": [
+        { "board": "dg-khan", "year": 2024, "questionNo": "2(iv)", "marks": 2, "source": "ustad360" },
+        { "board": "sargodha", "year": 2020, "questionNo": "2(vii)", "marks": 2, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "bio10-axial-skeleton",
+      "type": "short",
+      "text": "What is the axial skeleton?",
+      "marks": 2,
+      "chapter": "support-and-movement",
+      "topics": ["human-skeleton"],
+      "appearances": [
+        { "board": "sahiwal", "year": 2023, "questionNo": "3(iii)", "marks": 2, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "bio10-mendel-law-segregation",
+      "type": "long",
+      "text": "State Mendel's law of segregation and explain it with a monohybrid cross.",
+      "marks": 5,
+      "chapter": "inheritance",
+      "topics": ["mendel-laws"],
+      "appearances": [
+        { "board": "lahore", "year": 2023, "questionNo": "7(a)", "marks": 5, "source": "ustad360" },
+        { "board": "faisalabad", "year": 2021, "questionNo": "7(b)", "marks": 5, "source": "ustad360" },
+        { "board": "multan", "year": 2018, "questionNo": "7(a)", "marks": 5, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-define-variation",
+      "type": "short",
+      "text": "Define variation and give one example.",
+      "marks": 2,
+      "chapter": "inheritance",
+      "topics": ["variation-and-evolution"],
+      "appearances": [
+        { "board": "bahawalpur", "year": 2022, "questionNo": "3(i)", "marks": 2, "source": "ustad360" },
+        { "board": "gujranwala", "year": 2019, "questionNo": "3(v)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-fermentation",
+      "type": "short",
+      "text": "What is fermentation? Write its two types.",
+      "marks": 3,
+      "chapter": "biotechnology",
+      "topics": ["fermentation"],
+      "appearances": [
+        { "board": "rawalpindi", "year": 2024, "questionNo": "3(vii)", "marks": 3, "source": "ustad360" },
+        { "board": "lahore", "year": 2020, "questionNo": "3(iv)", "marks": 3, "source": "ustad360" },
+        { "board": "sargodha", "year": 2016, "questionNo": "3(ii)", "marks": 3, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "bio10-genetic-engineering",
+      "type": "short",
+      "text": "Define genetic engineering.",
+      "marks": 2,
+      "chapter": "biotechnology",
+      "topics": ["genetic-engineering"],
+      "appearances": [
+        { "board": "multan", "year": 2025, "questionNo": "2(iii)", "marks": 2, "source": "ustad360" },
+        { "board": "sahiwal", "year": 2024, "questionNo": "2(vi)", "marks": 2, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2021, "questionNo": "2(ii)", "marks": 2, "source": "ustad360" },
+        { "board": "lahore", "year": 2018, "questionNo": "2(v)", "marks": 2, "source": "ilmkidunya" },
+        { "board": "faisalabad", "year": 2015, "questionNo": "2(i)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    }
+  ]
+}

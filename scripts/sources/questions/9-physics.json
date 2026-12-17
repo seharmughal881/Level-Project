@@ -1,0 +1,241 @@
+{
+  "class": 9,
+  "subject": "physics",
+  "status": "sample",
+  "curator": "PakTestPro (seed dataset)",
+  "sourceNote": "Seed dataset built to exercise the question-bank pipeline. Chapters and topics follow the Punjab Board 9th Physics scheme of studies and every appearance cites a paper the archive really holds, but no record has been checked against the original paper yet, so nothing here should be read as a statement about what the boards repeat.",
+  "updatedAt": "2026-12-17",
+
+  "chapters": [
+    {
+      "slug": "physical-quantities-and-measurement",
+      "number": 1,
+      "name": "Physical Quantities and Measurement",
+      "topics": [
+        { "slug": "base-and-derived-units", "name": "Base and derived units" },
+        { "slug": "measuring-instruments", "name": "Measuring instruments" },
+        { "slug": "significant-figures", "name": "Significant figures" }
+      ]
+    },
+    {
+      "slug": "kinematics",
+      "number": 2,
+      "name": "Kinematics",
+      "topics": [
+        { "slug": "scalars-and-vectors", "name": "Scalars and vectors" },
+        { "slug": "equations-of-motion", "name": "Equations of motion" },
+        { "slug": "graphs-of-motion", "name": "Distance–time and speed–time graphs" }
+      ]
+    },
+    {
+      "slug": "dynamics",
+      "number": 3,
+      "name": "Dynamics",
+      "topics": [
+        { "slug": "newtons-laws", "name": "Newton's laws of motion" },
+        { "slug": "friction", "name": "Friction" },
+        { "slug": "momentum", "name": "Momentum and its conservation" }
+      ]
+    },
+    {
+      "slug": "turning-effect-of-forces",
+      "number": 4,
+      "name": "Turning Effect of Forces",
+      "topics": [
+        { "slug": "torque-and-couple", "name": "Torque and couple" },
+        { "slug": "equilibrium", "name": "Conditions of equilibrium" },
+        { "slug": "centre-of-mass", "name": "Centre of mass and centre of gravity" }
+      ]
+    },
+    {
+      "slug": "work-and-energy",
+      "number": 6,
+      "name": "Work and Energy",
+      "topics": [
+        { "slug": "work-and-power", "name": "Work and power" },
+        { "slug": "kinetic-and-potential-energy", "name": "Kinetic and potential energy" }
+      ]
+    }
+  ],
+
+  "questions": [
+    {
+      "id": "phy9-base-units",
+      "type": "short",
+      "text": "Define base units and derived units with one example of each.",
+      "marks": 3,
+      "chapter": "physical-quantities-and-measurement",
+      "topics": ["base-and-derived-units"],
+      "appearances": [
+        { "board": "lahore", "year": 2024, "questionNo": "2(i)", "marks": 3, "source": "ustad360" },
+        { "board": "faisalabad", "year": 2022, "questionNo": "2(ii)", "marks": 3, "source": "ustad360" },
+        { "board": "sargodha", "year": 2019, "questionNo": "2(iv)", "marks": 3, "source": "ustad360" },
+        { "board": "bahawalpur", "year": 2017, "questionNo": "2(i)", "marks": 3, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-least-count-vernier",
+      "type": "short",
+      "text": "What is the least count of a Vernier callipers? How is it calculated?",
+      "marks": 3,
+      "chapter": "physical-quantities-and-measurement",
+      "topics": ["measuring-instruments"],
+      "appearances": [
+        { "board": "gujranwala", "year": 2023, "questionNo": "2(v)", "marks": 3, "source": "ustad360" },
+        { "board": "multan", "year": 2021, "questionNo": "3(i)", "marks": 3, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2018, "questionNo": "2(iii)", "marks": 3, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "phy9-significant-figures",
+      "type": "short",
+      "text": "Define significant figures.",
+      "marks": 2,
+      "chapter": "physical-quantities-and-measurement",
+      "topics": ["significant-figures"],
+      "appearances": [
+        { "board": "rawalpindi", "year": 2024, "questionNo": "2(vii)", "marks": 2, "source": "ustad360" },
+        { "board": "sahiwal", "year": 2016, "questionNo": "2(ii)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-scalar-vector",
+      "type": "short",
+      "text": "Differentiate between scalar and vector quantities.",
+      "marks": 2,
+      "chapter": "kinematics",
+      "topics": ["scalars-and-vectors"],
+      "appearances": [
+        { "board": "lahore", "year": 2026, "questionNo": "2(ii)", "marks": 2, "source": "ilmkidunya" },
+        { "board": "sargodha", "year": 2023, "questionNo": "2(i)", "marks": 2, "source": "ustad360" },
+        { "board": "bahawalpur", "year": 2021, "questionNo": "2(iv)", "marks": 2, "source": "ustad360" },
+        { "board": "faisalabad", "year": 2019, "questionNo": "2(iii)", "marks": 2, "source": "ustad360" },
+        { "board": "gujranwala", "year": 2016, "questionNo": "2(i)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-equations-of-motion",
+      "type": "long",
+      "text": "Derive the equations of motion for a body moving with uniform acceleration.",
+      "marks": 5,
+      "chapter": "kinematics",
+      "topics": ["equations-of-motion"],
+      "appearances": [
+        { "board": "multan", "year": 2024, "questionNo": "5(a)", "marks": 5, "source": "ustad360" },
+        { "board": "lahore", "year": 2022, "questionNo": "5(b)", "marks": 5, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2019, "questionNo": "5(a)", "marks": 5, "source": "ustad360" },
+        { "board": "rawalpindi", "year": 2017, "questionNo": "5(b)", "marks": 5, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-newton-second-law",
+      "type": "long",
+      "text": "State Newton's second law of motion and derive F = ma.",
+      "marks": 5,
+      "chapter": "dynamics",
+      "topics": ["newtons-laws"],
+      "appearances": [
+        { "board": "gujranwala", "year": 2026, "questionNo": "6(a)", "marks": 5, "source": "ilmkidunya" },
+        { "board": "sahiwal", "year": 2024, "questionNo": "6(b)", "marks": 5, "source": "ustad360" },
+        { "board": "lahore", "year": 2021, "questionNo": "6(a)", "marks": 5, "source": "ustad360" },
+        { "board": "faisalabad", "year": 2018, "questionNo": "6(b)", "marks": 5, "source": "ustad360" },
+        { "board": "multan", "year": 2015, "questionNo": "6(a)", "marks": 5, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-friction-reduce",
+      "type": "short",
+      "text": "Write down three methods of reducing friction.",
+      "marks": 3,
+      "chapter": "dynamics",
+      "topics": ["friction"],
+      "appearances": [
+        { "board": "bahawalpur", "year": 2023, "questionNo": "3(ii)", "marks": 3, "source": "ustad360" },
+        { "board": "sargodha", "year": 2021, "questionNo": "3(v)", "marks": 3, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "phy9-momentum-unit",
+      "type": "mcq",
+      "text": "The SI unit of momentum is:",
+      "marks": 1,
+      "chapter": "dynamics",
+      "topics": ["momentum"],
+      "options": [
+        { "id": "a", "text": "N s" },
+        { "id": "b", "text": "N m" },
+        { "id": "c", "text": "J s" },
+        { "id": "d", "text": "kg m s^-2" }
+      ],
+      "appearances": [
+        { "board": "lahore", "year": 2023, "questionNo": "1(4)", "marks": 1, "source": "ustad360" },
+        { "board": "faisalabad", "year": 2021, "questionNo": "1(6)", "marks": 1, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "phy9-torque",
+      "type": "short",
+      "text": "Define torque and write its SI unit.",
+      "marks": 2,
+      "chapter": "turning-effect-of-forces",
+      "topics": ["torque-and-couple"],
+      "appearances": [
+        { "board": "multan", "year": 2026, "questionNo": "2(v)", "marks": 2, "source": "ilmkidunya" },
+        { "board": "sahiwal", "year": 2025, "questionNo": "2(iii)", "marks": 2, "source": "ilmkidunya" },
+        { "board": "gujranwala", "year": 2022, "questionNo": "2(vi)", "marks": 2, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2017, "questionNo": "2(ii)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-equilibrium-conditions",
+      "type": "short",
+      "text": "State the two conditions of equilibrium.",
+      "marks": 3,
+      "chapter": "turning-effect-of-forces",
+      "topics": ["equilibrium"],
+      "appearances": [
+        { "board": "rawalpindi", "year": 2023, "questionNo": "3(iv)", "marks": 3, "source": "ustad360" },
+        { "board": "lahore", "year": 2019, "questionNo": "3(i)", "marks": 3, "source": "ustad360" },
+        { "board": "bahawalpur", "year": 2015, "questionNo": "3(iii)", "marks": 3, "source": "ilmkidunya" }
+      ]
+    },
+    {
+      "id": "phy9-centre-of-gravity",
+      "type": "short",
+      "text": "Define centre of gravity.",
+      "marks": 2,
+      "chapter": "turning-effect-of-forces",
+      "topics": ["centre-of-mass"],
+      "appearances": [
+        { "board": "sargodha", "year": 2018, "questionNo": "2(vii)", "marks": 2, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "phy9-kinetic-energy-derivation",
+      "type": "long",
+      "text": "Derive the expression for the kinetic energy of a moving body.",
+      "marks": 5,
+      "chapter": "work-and-energy",
+      "topics": ["kinetic-and-potential-energy"],
+      "appearances": [
+        { "board": "faisalabad", "year": 2026, "questionNo": "7(b)", "marks": 5, "source": "ilmkidunya" },
+        { "board": "bahawalpur", "year": 2024, "questionNo": "7(a)", "marks": 5, "source": "ustad360" },
+        { "board": "multan", "year": 2022, "questionNo": "7(b)", "marks": 5, "source": "ustad360" },
+        { "board": "gujranwala", "year": 2018, "questionNo": "7(a)", "marks": 5, "source": "ustad360" }
+      ]
+    },
+    {
+      "id": "phy9-define-power",
+      "type": "short",
+      "text": "Define power and write down its SI unit.",
+      "marks": 2,
+      "chapter": "work-and-energy",
+      "topics": ["work-and-power"],
+      "appearances": [
+        { "board": "sahiwal", "year": 2023, "questionNo": "2(iv)", "marks": 2, "source": "ustad360" },
+        { "board": "dg-khan", "year": 2021, "questionNo": "2(i)", "marks": 2, "source": "ustad360" },
+        { "board": "lahore", "year": 2017, "questionNo": "2(vi)", "marks": 2, "source": "ilmkidunya" }
+      ]
+    }
+  ]
+}

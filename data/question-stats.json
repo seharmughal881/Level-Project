@@ -1,0 +1,58 @@
+{
+ "generatedAt": "2026-12-17T09:21:17.334Z",
+ "questions": 29,
+ "appearances": 88,
+ "verifiedAppearances": 0,
+ "repeated": 26,
+ "repeatedVerified": 0,
+ "banks": {
+  "9/physics": {
+   "status": "sample",
+   "curator": "PakTestPro (seed dataset)",
+   "sourceNote": "Seed dataset built to exercise the question-bank pipeline. Chapters and topics follow the Punjab Board 9th Physics scheme of studies and every appearance cites a paper the archive really holds, but no record has been checked against the original paper yet, so nothing here should be read as a statement about what the boards repeat.",
+   "updatedAt": "2026-12-17",
+   "chapters": 5,
+   "firstYear": 2015,
+   "lastYear": 2026
+  },
+  "10/biology": {
+   "status": "sample",
+   "curator": "PakTestPro (seed dataset)",
+   "sourceNote": "Seed dataset built to exercise the question-bank pipeline. The chapters and topics follow the Punjab Board 10th Biology scheme of studies, and every appearance below cites a paper the archive really holds, but NO record has been checked against the original paper yet. Until a curator opens each paper and adds verifiedAt, these counts describe this dataset only and say nothing about which questions the boards actually repeat.",
+   "updatedAt": "2026-12-17",
+   "chapters": 6,
+   "firstYear": 2015,
+   "lastYear": 2025
+  }
+ },
+ "counts": {
+  "9": {
+   "questions": 13,
+   "appearances": 42,
+   "verifiedAppearances": 0,
+   "repeated": 12,
+   "repeatedVerified": 0
+  },
+  "10": {
+   "questions": 16,
+   "appearances": 46,
+   "verifiedAppearances": 0,
+   "repeated": 14,
+   "repeatedVerified": 0
+  },
+  "9/physics": {
+   "questions": 13,
+   "appearances": 42,
+   "verifiedAppearances": 0,
+   "repeated": 12,
+   "repeatedVerified": 0
+  },
+  "10/biology": {
+   "questions": 16,
+   "appearances": 46,
+   "verifiedAppearances": 0,
+   "repeated": 14,
+   "repeatedVerified": 0
+  }
+ }
+}
