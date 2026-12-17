@@ -24,6 +24,7 @@ const SOURCES = path.join(ROOT, "scripts", "sources");
 const OUT = path.join(ROOT, "data", "papers.json");
 const OUT_SOLVED = path.join(ROOT, "data", "solved.json");
 const OUT_STATS = path.join(ROOT, "data", "stats.json");
+const OUT_SEARCH = path.join(ROOT, "data", "search-index.json");
 const PUBLIC = path.join(ROOT, "public");
 
 const args = process.argv.slice(2);
@@ -259,9 +260,14 @@ async function main() {
   const solvedCounts = {};
   for (const s of solved) { solvedCounts[`${s.class}`] = (solvedCounts[`${s.class}`] || 0) + 1; solvedCounts[`${s.class}/${s.subject}`] = (solvedCounts[`${s.class}/${s.subject}`] || 0) + 1; }
   fs.writeFileSync(OUT_STATS, JSON.stringify({ generatedAt: new Date().toISOString(), papers: out.length, pdf, scanned: out.length - pdf, solved: solved.length, firstYear: out.length ? Math.min(...years) : T.FIRST_YEAR, lastYear: out.length ? Math.max(...years) : T.LAST_YEAR, counts, solvedCounts }, null, 1) + "\n");
+  // compact client-side search index: [class, subject, year, board, kind] per paper (kind: 1 = PDF, 0 = scans).
+  // Labels are derived in the browser from the taxonomy, so this stays a few KB gzipped.
+  const index = out.map((p) => [p.class, p.subject, p.year, p.board, p.url ? 1 : 0]);
+  fs.writeFileSync(OUT_SEARCH, JSON.stringify({ generatedAt: new Date().toISOString(), count: index.length, papers: index }) + "\n");
   console.log(`\n✓ data/papers.json: ${out.length} papers (${pdf} PDF, ${out.length - pdf} scanned; ${scansUsed} scan pages used, ${scansSkipped} skipped because a PDF exists)`);
   if (out.length) console.log(`  years ${Math.min(...years)}–${Math.max(...years)}, classes ${[...new Set(out.map((p) => p.class))].join("/")}`);
   console.log(`✓ data/solved.json: ${solved.length} solved compilations`);
+  console.log(`✓ data/search-index.json: ${index.length} entries, ${(fs.statSync(OUT_SEARCH).size / 1024).toFixed(0)} KB`);
   if (errors) { console.error(`${errors} row(s) rejected`); process.exitCode = 1; }
 }
 
