@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/site";
 import { dataYearRange, totalPaperCount } from "@/lib/papers/stats";
+import ServiceWorkerRegistrar from "@/components/offline/ServiceWorkerRegistrar";
+import NetworkStatus from "@/components/offline/NetworkStatus";
+import InstallPrompt from "@/components/offline/InstallPrompt";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,13 +37,18 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary", title: `${SITE.name} – ${SITE.tagline}`, description },
   robots: { index: true, follow: true },
-  icons: { icon: "/favicon.ico", apple: "/icons/icon-192.png" },
+  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   themeColor: SITE.themeColor,
   width: "device-width",
   initialScale: 1,
+  // An installed app draws behind the system bars on notched phones.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -48,6 +56,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
+        {/* Offline support. All three render nothing until the browser gives them something to do. */}
+        <ServiceWorkerRegistrar />
+        <NetworkStatus />
+        <InstallPrompt />
       </body>
     </html>
   );

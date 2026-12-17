@@ -8,6 +8,7 @@ import PageHeading from "@/components/papers/PageHeading";
 import SolvedList from "@/components/papers/SolvedList";
 import PaperScanViewer from "@/components/papers/PaperScanViewer";
 import PaperActions from "@/components/student/PaperActions";
+import SavePaperButton from "@/components/offline/SavePaperButton";
 import {
   findPaper,
   getBoard,
@@ -101,6 +102,12 @@ export default async function PaperPage({ params }: Props) {
                   <Printer size={15} /> Print
                 </a>
               )}
+              <SavePaperButton
+                paperKey={paperKey(paper)}
+                paper={{ class: paper.class, subject: paper.subject, year: paper.year, board: paper.board, url: paper.url, files: paper.files }}
+                title={paperLabel(paper)}
+                fileName={paperFileName(paper)}
+              />
             </span>
             <PaperActions paperKey={paperKey(paper)} />
           </div>
