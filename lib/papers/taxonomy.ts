@@ -35,8 +35,8 @@ export const BOARDS: Board[] = [
   { slug: "sahiwal",     name: "Sahiwal Board",     short: "BISE Sahiwal" },
 ];
 
-export const FIRST_YEAR = 2011;
-export const LAST_YEAR = 2025;
+export const FIRST_YEAR = 2005;
+export const LAST_YEAR = 2026;
 export const YEARS: number[] = Array.from(
   { length: LAST_YEAR - FIRST_YEAR + 1 },
   (_, i) => LAST_YEAR - i,
@@ -47,6 +47,7 @@ const matric: Subject[] = [
   { slug: "chemistry",          name: "Chemistry",           group: "Science" },
   { slug: "physics",            name: "Physics",             group: "Science" },
   { slug: "mathematics",        name: "Mathematics",         group: "Science" },
+  { slug: "general-mathematics", name: "General Mathematics", urdu: "جنرل ریاضی", group: "Arts" },
   { slug: "computer-science",   name: "Computer Science",    group: "Science" },
   { slug: "general-science",    name: "General Science",     group: "Arts" },
   { slug: "english",            name: "English",             group: "Compulsory" },
@@ -62,6 +63,10 @@ const matric: Subject[] = [
   { slug: "ikhlaqiat",          name: "Ikhlaqiat",           urdu: "اخلاقیات", group: "Arts" },
   { slug: "physical-education", name: "Physical Education",  urdu: "فزیکل ایجوکیشن", group: "Arts" },
   { slug: "murghbani",          name: "Murghbani (Poultry)", urdu: "مرغبانی", group: "Arts" },
+  { slug: "arabic",             name: "Arabic",              urdu: "عربی", group: "Arts" },
+  { slug: "islamic-history",    name: "Islamic History",     urdu: "تاریخ اسلام", group: "Arts" },
+  { slug: "geography",          name: "Geography",           urdu: "جغرافیہ", group: "Arts" },
+  { slug: "economics",          name: "Economics",           urdu: "معاشیات", group: "Arts" },
 ];
 
 const inter1: Subject[] = [

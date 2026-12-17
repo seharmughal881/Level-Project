@@ -4,11 +4,13 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeading from "@/components/papers/PageHeading";
-import { CLASSES, FIRST_YEAR, LAST_YEAR, BOARDS, paperCount, totalPaperCount } from "@/lib/papers";
+import { CLASSES, BOARDS, paperCount, pdfCount, solvedCount, totalPaperCount, yearRange } from "@/lib/papers";
+
+const [FIRST_YEAR, LAST_YEAR] = yearRange();
 
 export const metadata: Metadata = {
   title: "Past Papers – PakTestPro",
-  description: `Punjab board past papers ${FIRST_YEAR}–${LAST_YEAR} for 9th, 10th, 11th and 12th class, all ${BOARDS.length} boards.`,
+  description: `Punjab board past papers ${FIRST_YEAR}–${LAST_YEAR} with solved papers for 9th, 10th, 11th and 12th class, all ${BOARDS.length} boards.`,
 };
 
 export default function PastPapersIndex() {
@@ -42,7 +44,7 @@ export default function PastPapersIndex() {
           })}
         </div>
 
-        <div className="max-w-3xl mx-auto mt-16 grid grid-cols-3 gap-4 text-center text-sm">
+        <div className="max-w-4xl mx-auto mt-16 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-sm">
           <div className="rounded-xl bg-[#E8F3EA] p-4">
             <p className="text-2xl font-bold text-[#2f855a]">{LAST_YEAR - FIRST_YEAR + 1}</p>
             <p className="text-gray-600">Years ({FIRST_YEAR}–{LAST_YEAR})</p>
@@ -53,7 +55,11 @@ export default function PastPapersIndex() {
           </div>
           <div className="rounded-xl bg-[#E8F3EA] p-4">
             <p className="text-2xl font-bold text-[#2f855a]">{total.toLocaleString()}</p>
-            <p className="text-gray-600">Papers available</p>
+            <p className="text-gray-600">Papers ({pdfCount().toLocaleString()} PDF)</p>
+          </div>
+          <div className="rounded-xl bg-indigo-50 p-4">
+            <p className="text-2xl font-bold text-indigo-600">{solvedCount()}</p>
+            <p className="text-gray-600">Solved compilations</p>
           </div>
         </div>
       </section>

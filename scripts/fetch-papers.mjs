@@ -1,28 +1,29 @@
 #!/usr/bin/env node
 /**
- * Past-paper ingestion pipeline.
+ * Past-paper ingestion pipeline → data/papers.json + data/solved.json
  *
- * Reads every CSV in scripts/sources/ (columns: class,subject,year,board,url[,title]),
- * validates each row against lib/papers/taxonomy.ts, optionally downloads the PDF into
- * public/pdfs/<class>/<subject>/<year>/<board>.pdf, and writes data/papers.json which
- * the site reads at build time.
+ * Inputs (all under scripts/sources/):
+ *   *.csv            unsolved papers as PDF links. Columns: class,subject,year,board,url[,title][,source]
+ *                    (several rows may share class/subject/year/board, e.g. Group I and Group II files)
+ *   *.json           scanned papers (array of {class,subject,year,board,group,part,medium,image,page,title,source})
+ *                    produced by scripts/scrape/ilmkidunya.mjs; used only where no PDF exists for that paper
+ *   solved.csv       solved compilations. Columns: class,subject,board,years,title,url,source
  *
- *   node scripts/fetch-papers.mjs                 # validate + write manifest (remote URLs kept as-is)
- *   node scripts/fetch-papers.mjs --download      # also download remote PDFs into public/pdfs
- *   node scripts/fetch-papers.mjs --scrape <url>  # list every .pdf link found on a page (helps build a CSV)
- *   node scripts/fetch-papers.mjs --check         # HEAD-check every remote URL and report dead links
+ *   node scripts/fetch-papers.mjs             validate + write the manifests
+ *   node scripts/fetch-papers.mjs --download  also mirror remote PDFs into public/pdfs/<class>/<subject>/<year>/<board>[-n].pdf
+ *   node scripts/fetch-papers.mjs --check     HEAD-check every remote PDF link and report dead ones
+ *   node scripts/fetch-papers.mjs --scrape <url>   list the .pdf links on a page as CSV rows
  *
- * A row whose url is a local path (starts with "/") is checked against public/.
- * Board names are fuzzy-matched ("D.G Khan Board", "BISE Lahore", "lahore" all work).
- * Subjects may be given as slug or display name (case-insensitive).
+ * Every row is validated against lib/papers/taxonomy.ts; a bad row fails the build.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { loadTaxonomy, subjectSlug, ROOT } from "./lib/taxonomy.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCES = path.join(ROOT, "scripts", "sources");
 const OUT = path.join(ROOT, "data", "papers.json");
+const OUT_SOLVED = path.join(ROOT, "data", "solved.json");
+const OUT_STATS = path.join(ROOT, "data", "stats.json");
 const PUBLIC = path.join(ROOT, "public");
 
 const args = process.argv.slice(2);
@@ -30,48 +31,7 @@ const flag = (f) => args.includes(f);
 const DOWNLOAD = flag("--download");
 const CHECK = flag("--check");
 const SCRAPE_AT = args.indexOf("--scrape");
-
-// ---- taxonomy (kept in sync with lib/papers/taxonomy.ts by importing it through a tiny TS strip) ----
-const taxonomy = loadTaxonomy();
-
-function loadTaxonomy() {
-  // Minimal TS -> JS strip so this script stays dependency-free.
-  const src = fs.readFileSync(path.join(ROOT, "lib", "papers", "taxonomy.ts"), "utf8");
-  const js = src
-    .replace(/^export type [^\n]*\n/gm, "")
-    .replace(/^export interface [\s\S]*?^\}\n/gm, "")
-    .replace(/: Record<ClassId, Subject\[\]>/g, "")
-    .replace(/: \{ id: ClassId; [^\]]*\}\[\]/g, "")
-    .replace(/: Board\[\]/g, "")
-    .replace(/: Subject\[\]/g, "")
-    .replace(/: number\[\]/g, "")
-    .replace(/\(v: unknown\): v is ClassId/g, "(v)")
-    .replace(/\(v: string \| number\): ClassId \| null/g, "(v)")
-    .replace(/\(id: ClassId\)/g, "(id)")
-    .replace(/\(id: ClassId, slug: string\): Subject \| undefined/g, "(id, slug)")
-    .replace(/\(slug: string\): Board \| undefined/g, "(slug)")
-    .replace(/\(name: string\): string \| null/g, "(name)")
-    .replace(/\)!;/g, ");")
-    .replace(/^export /gm, "");
-  const mod = {};
-  new Function(
-    "mod",
-    js +
-      "\nObject.assign(mod,{CLASSES,BOARDS,SUBJECTS,YEARS,FIRST_YEAR,LAST_YEAR,boardSlugFromName,parseClassId});",
-  )(mod);
-  return mod;
-}
-
-function subjectSlug(classId, raw) {
-  const list = taxonomy.SUBJECTS[classId];
-  const r = String(raw).trim().toLowerCase();
-  const hit =
-    list.find((s) => s.slug === r) ||
-    list.find((s) => s.name.toLowerCase() === r) ||
-    list.find((s) => s.urdu && s.urdu === raw.trim()) ||
-    list.find((s) => s.name.toLowerCase().replace(/[^a-z]/g, "") === r.replace(/[^a-z]/g, ""));
-  return hit ? hit.slug : null;
-}
+const T = loadTaxonomy();
 
 // ---- CSV ----
 function parseCsv(text) {
@@ -97,46 +57,26 @@ function parseCsv(text) {
   return rows;
 }
 
-function readSources() {
-  if (!fs.existsSync(SOURCES)) return [];
-  const files = fs.readdirSync(SOURCES).filter((f) => f.endsWith(".csv")).sort();
-  const rows = [];
-  for (const f of files) {
-    const text = fs.readFileSync(path.join(SOURCES, f), "utf8").replace(/^﻿/, "");
-    const parsed = parseCsv(text);
-    if (!parsed.length) continue;
-    const header = parsed[0].map((h) => h.trim().toLowerCase());
-    const idx = (k) => header.indexOf(k);
-    const need = ["class", "subject", "year", "board", "url"];
-    const missing = need.filter((k) => idx(k) < 0);
-    if (missing.length) {
-      console.error(`✗ ${f}: missing column(s) ${missing.join(", ")}`);
-      process.exitCode = 1;
-      continue;
-    }
-    parsed.slice(1).forEach((r, i) => {
-      if (r[0]?.trim().startsWith("#")) return;
-      rows.push({
-        file: f,
-        line: i + 2,
-        class: r[idx("class")]?.trim(),
-        subject: r[idx("subject")]?.trim(),
-        year: r[idx("year")]?.trim(),
-        board: r[idx("board")]?.trim(),
-        url: r[idx("url")]?.trim(),
-        title: idx("title") >= 0 ? r[idx("title")]?.trim() : "",
-      });
-    });
-  }
-  return rows;
+function readCsv(file, need) {
+  const text = fs.readFileSync(file, "utf8").replace(/^﻿/, "");
+  const parsed = parseCsv(text);
+  if (!parsed.length) return [];
+  const header = parsed[0].map((h) => h.trim().toLowerCase());
+  const missing = need.filter((k) => !header.includes(k));
+  if (missing.length) { console.error(`✗ ${path.basename(file)}: missing column(s) ${missing.join(", ")}`); process.exitCode = 1; return []; }
+  return parsed.slice(1).filter((r) => !r[0]?.trim().startsWith("#")).map((r, i) => {
+    const o = { file: path.basename(file), line: i + 2 };
+    header.forEach((h, k) => { o[h] = (r[k] ?? "").trim(); });
+    return o;
+  });
 }
 
-// ---- helpers ----
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const UA = "Mozilla/5.0 (paper-fetch)";
 
 async function download(url, dest, attempt = 1) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (paper-fetch)" } });
+  const res = await fetch(url, { headers: { "user-agent": UA } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.subarray(0, 5).toString() !== "%PDF-") {
@@ -149,15 +89,15 @@ async function download(url, dest, attempt = 1) {
 
 async function headOk(url) {
   try {
-    const res = await fetch(url, { method: "HEAD", redirect: "follow" });
+    const res = await fetch(url, { method: "HEAD", redirect: "follow", headers: { "user-agent": UA } });
     if (res.ok) return true;
-    const res2 = await fetch(url, { headers: { range: "bytes=0-4" } });
+    const res2 = await fetch(url, { headers: { range: "bytes=0-4", "user-agent": UA } });
     return res2.ok;
   } catch { return false; }
 }
 
 async function scrape(url) {
-  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (paper-fetch)" } });
+  const res = await fetch(url, { headers: { "user-agent": UA } });
   const html = await res.text();
   const base = new URL(url);
   const seen = new Set();
@@ -170,10 +110,34 @@ async function scrape(url) {
     seen.add(href);
     const text = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
     const year = (text.match(/20\d\d/) || href.match(/20\d\d/) || [""])[0];
-    const board = taxonomy.boardSlugFromName(text) || taxonomy.boardSlugFromName(href) || "";
+    const board = T.boardSlugFromName(text) || T.boardSlugFromName(href) || "";
     console.log(`,,${year},${board},${href},"${text.replace(/"/g, '""')}"`);
   }
   console.error(`\n${seen.size} PDF link(s) found. Fill in the class/subject columns and save under scripts/sources/.`);
+}
+
+// ---- validation helpers ----
+let errors = 0;
+const bad = (where, msg) => { console.error(`✗ ${where}: ${msg}`); errors++; };
+
+function validateKey(r, where) {
+  const classId = T.parseClassId(r.class);
+  if (!classId) return bad(where, `bad class "${r.class}"`);
+  const subject = subjectSlug(T, classId, r.subject);
+  if (!subject) return bad(where, `unknown subject "${r.subject}" for class ${classId}`);
+  const year = parseInt(r.year, 10);
+  if (!(year >= T.FIRST_YEAR && year <= T.LAST_YEAR)) return bad(where, `year "${r.year}" outside ${T.FIRST_YEAR}-${T.LAST_YEAR}`);
+  const board = T.boardSlugFromName(r.board);
+  if (!board) return bad(where, `unknown board "${r.board}"`);
+  return { classId, subject, year, board };
+}
+
+const PART_ORDER = ["Objective", "Subjective", "Objective + Subjective", "Paper"];
+function pageLabel(s) {
+  return [s.group ? `Group ${s.group}` : "", s.part, s.medium].filter(Boolean).join(" · ");
+}
+function pageSort(a, b) {
+  return (a.group || "").localeCompare(b.group || "") || PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part) || (a.medium || "").localeCompare(b.medium || "");
 }
 
 // ---- main ----
@@ -183,68 +147,114 @@ async function main() {
     if (!url) { console.error("usage: --scrape <url>"); process.exit(1); }
     return scrape(url);
   }
+  const files = fs.existsSync(SOURCES) ? fs.readdirSync(SOURCES).sort() : [];
+  const papers = new Map(); // key → paper
 
-  const rows = readSources();
-  const papers = [];
-  const seen = new Map();
-  let errors = 0;
-
-  for (const r of rows) {
-    const where = `${r.file}:${r.line}`;
-    const classId = taxonomy.parseClassId(r.class);
-    if (!classId) { console.error(`✗ ${where}: bad class "${r.class}"`); errors++; continue; }
-    const subject = subjectSlug(classId, r.subject);
-    if (!subject) { console.error(`✗ ${where}: unknown subject "${r.subject}" for class ${classId}`); errors++; continue; }
-    const year = parseInt(r.year, 10);
-    if (!(year >= taxonomy.FIRST_YEAR && year <= taxonomy.LAST_YEAR)) { console.error(`✗ ${where}: year "${r.year}" outside ${taxonomy.FIRST_YEAR}-${taxonomy.LAST_YEAR}`); errors++; continue; }
-    const board = taxonomy.boardSlugFromName(r.board);
-    if (!board) { console.error(`✗ ${where}: unknown board "${r.board}"`); errors++; continue; }
-    if (!r.url) { console.error(`✗ ${where}: empty url`); errors++; continue; }
-
-    const key = `${classId}/${subject}/${year}/${board}`;
-    if (seen.has(key)) { console.warn(`! ${where}: duplicate of ${seen.get(key)} (${key}) – later row wins`); }
-    seen.set(key, where);
-
-    let url = r.url;
-    const canonical = `/pdfs/${classId}/${subject}/${year}/${board}.pdf`;
-    const isLocal = url.startsWith("/");
-
-    if (isLocal) {
-      if (!fs.existsSync(path.join(PUBLIC, url))) { console.error(`✗ ${where}: local file not found public${url}`); errors++; continue; }
-    } else if (DOWNLOAD) {
-      const dest = path.join(PUBLIC, canonical);
-      if (fs.existsSync(dest)) {
-        url = canonical;
-      } else {
-        try {
-          const bytes = await download(url, dest);
-          console.log(`↓ ${key}  ${(bytes / 1024 / 1024).toFixed(1)} MB`);
-          url = canonical;
-          await sleep(200);
-        } catch (e) {
-          console.error(`✗ ${where}: download failed (${e.message}) – keeping remote url`);
-        }
-      }
-    } else if (CHECK) {
-      const ok = await headOk(url);
-      if (!ok) { console.error(`✗ ${where}: dead link ${url}`); errors++; }
+  // 1. PDF rows
+  for (const f of files.filter((f) => f.endsWith(".csv") && !f.startsWith("solved") && !f.includes("candidates"))) {
+    for (const r of readCsv(path.join(SOURCES, f), ["class", "subject", "year", "board", "url"])) {
+      const where = `${r.file}:${r.line}`;
+      const k = validateKey(r, where);
+      if (!k) continue;
+      if (!r.url) { bad(where, "empty url"); continue; }
+      const isLocal = r.url.startsWith("/");
+      if (isLocal && !fs.existsSync(path.join(PUBLIC, r.url))) { bad(where, `local file not found public${r.url}`); continue; }
+      const key = `${k.classId}/${k.subject}/${k.year}/${k.board}`;
+      const p = papers.get(key) ?? { class: k.classId, subject: k.subject, year: k.year, board: k.board, files: [], source: r.source || (isLocal ? "local" : "remote") };
+      if (!p.files.some((x) => x.url === r.url)) p.files.push({ url: r.url, ...(r.title ? { label: r.title } : {}) });
+      papers.set(key, p);
     }
-
-    papers.push({ class: classId, subject, year, board, url, ...(r.title ? { title: r.title } : {}) });
   }
 
-  // de-duplicate (later wins), sort
-  const byKey = new Map();
-  for (const p of papers) byKey.set(`${p.class}/${p.subject}/${p.year}/${p.board}`, p);
-  const out = [...byKey.values()].sort(
-    (a, b) => a.class - b.class || a.subject.localeCompare(b.subject) || b.year - a.year || a.board.localeCompare(b.board),
-  );
+  // 2. scanned pages – only where no PDF exists
+  let scansUsed = 0, scansSkipped = 0;
+  for (const f of files.filter((f) => f.endsWith(".json"))) {
+    const list = JSON.parse(fs.readFileSync(path.join(SOURCES, f), "utf8"));
+    const grouped = new Map();
+    list.forEach((s, i) => {
+      const where = `${f}[${i}]`;
+      const k = validateKey(s, where);
+      if (!k) return;
+      if (!/^https:\/\/pastpapers\.ilmkidunya\.com\//.test(s.image || "")) { bad(where, `unexpected image host ${s.image}`); return; }
+      const key = `${k.classId}/${k.subject}/${k.year}/${k.board}`;
+      if (!grouped.has(key)) grouped.set(key, { ...k, pages: [], source: s.source || "ilmkidunya" });
+      grouped.get(key).pages.push(s);
+    });
+    for (const [key, g] of grouped) {
+      if (papers.has(key)) { scansSkipped += g.pages.length; continue; }
+      const pages = [...new Map(g.pages.map((s) => [s.image, s])).values()].sort(pageSort)
+        .map((s) => ({ label: pageLabel(s), image: s.image, page: s.page }));
+      papers.set(key, { class: g.classId, subject: g.subject, year: g.year, board: g.board, pages, source: g.source });
+      scansUsed += pages.length;
+    }
+  }
 
+  // 3. optional mirroring / link check of PDFs
+  for (const p of papers.values()) {
+    if (!p.files) continue;
+    for (let i = 0; i < p.files.length; i++) {
+      const fobj = p.files[i];
+      if (fobj.url.startsWith("/")) continue;
+      if (DOWNLOAD) {
+        const canonical = `/pdfs/${p.class}/${p.subject}/${p.year}/${p.board}${p.files.length > 1 ? `-${i + 1}` : ""}.pdf`;
+        const dest = path.join(PUBLIC, canonical);
+        if (!fs.existsSync(dest)) {
+          try { const bytes = await download(fobj.url, dest); console.log(`↓ ${canonical}  ${(bytes / 1048576).toFixed(1)} MB`); await sleep(200); }
+          catch (e) { console.error(`✗ download failed ${fobj.url} (${e.message}) – keeping remote url`); continue; }
+        }
+        fobj.remote = fobj.url; fobj.url = canonical;
+      } else if (CHECK) {
+        if (!(await headOk(fobj.url))) bad(`${p.class}/${p.subject}/${p.year}/${p.board}`, `dead link ${fobj.url}`);
+      }
+    }
+  }
+
+  // 4. solved compilations
+  const solved = [];
+  const solvedFile = path.join(SOURCES, "solved.csv");
+  if (fs.existsSync(solvedFile)) {
+    for (const r of readCsv(solvedFile, ["class", "subject", "board", "title", "url"])) {
+      const where = `${r.file}:${r.line}`;
+      const classId = T.parseClassId(r.class);
+      if (!classId) { bad(where, `bad class "${r.class}"`); continue; }
+      const subject = subjectSlug(T, classId, r.subject);
+      if (!subject) { bad(where, `unknown subject "${r.subject}" for class ${classId}`); continue; }
+      const board = r.board === "" || /^all/i.test(r.board) ? "all" : T.boardSlugFromName(r.board);
+      if (!board) { bad(where, `unknown board "${r.board}"`); continue; }
+      if (!/^https?:\/\//.test(r.url) && !r.url.startsWith("/")) { bad(where, `bad url "${r.url}"`); continue; }
+      let years = null;
+      if (r.years) {
+        const m = r.years.match(/^(20\d\d)(?:\s*-\s*(20\d\d))?$/);
+        if (!m) { bad(where, `years must look like 2019 or 2019-2024, got "${r.years}"`); continue; }
+        years = [Number(m[1]), Number(m[2] || m[1])];
+      }
+      if (CHECK && !(await headOk(r.url))) bad(where, `dead link ${r.url}`);
+      solved.push({ class: classId, subject, board, ...(years ? { years } : {}), title: r.title, url: r.url, source: r.source || "" });
+    }
+  }
+
+  // 5. write
+  const out = [...papers.values()].map((p) => {
+    const o = { class: p.class, subject: p.subject, year: p.year, board: p.board, source: p.source };
+    if (p.files) { o.url = p.files[0].url; if (p.files.length > 1) o.files = p.files; }
+    if (p.pages) o.pages = p.pages;
+    return o;
+  }).sort((a, b) => a.class - b.class || a.subject.localeCompare(b.subject) || b.year - a.year || a.board.localeCompare(b.board));
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString(), count: out.length, papers: out }, null, 2) + "\n");
+  fs.writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString(), count: out.length, papers: out }) + "\n");
+  fs.writeFileSync(OUT_SOLVED, JSON.stringify({ generatedAt: new Date().toISOString(), count: solved.length, solved }, null, 1) + "\n");
 
-  const local = out.filter((p) => p.url.startsWith("/")).length;
-  console.log(`\n✓ wrote data/papers.json  (${out.length} papers: ${local} local, ${out.length - local} remote)`);
+  const pdf = out.filter((p) => p.url).length;
+  const years = out.map((p) => p.year);
+  // small client-safe summary (the full manifest never ships to the browser)
+  const counts = {};
+  for (const p of out) { counts[`${p.class}`] = (counts[`${p.class}`] || 0) + 1; counts[`${p.class}/${p.subject}`] = (counts[`${p.class}/${p.subject}`] || 0) + 1; }
+  const solvedCounts = {};
+  for (const s of solved) { solvedCounts[`${s.class}`] = (solvedCounts[`${s.class}`] || 0) + 1; solvedCounts[`${s.class}/${s.subject}`] = (solvedCounts[`${s.class}/${s.subject}`] || 0) + 1; }
+  fs.writeFileSync(OUT_STATS, JSON.stringify({ generatedAt: new Date().toISOString(), papers: out.length, pdf, scanned: out.length - pdf, solved: solved.length, firstYear: out.length ? Math.min(...years) : T.FIRST_YEAR, lastYear: out.length ? Math.max(...years) : T.LAST_YEAR, counts, solvedCounts }, null, 1) + "\n");
+  console.log(`\n✓ data/papers.json: ${out.length} papers (${pdf} PDF, ${out.length - pdf} scanned; ${scansUsed} scan pages used, ${scansSkipped} skipped because a PDF exists)`);
+  if (out.length) console.log(`  years ${Math.min(...years)}–${Math.max(...years)}, classes ${[...new Set(out.map((p) => p.class))].join("/")}`);
+  console.log(`✓ data/solved.json: ${solved.length} solved compilations`);
   if (errors) { console.error(`${errors} row(s) rejected`); process.exitCode = 1; }
 }
 

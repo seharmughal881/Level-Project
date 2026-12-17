@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Download, ExternalLink, Trash2, Pencil, Printer, X, FilePlus2 } from "lucide-react";
 import { useStore, deleteSavedPaper, renameSavedPaper, fmtDate, type SavedPaper } from "@/lib/store";
-import { getBoard, getClass, getSubject, type ClassId } from "@/lib/papers";
+import { getBoard, getClass, getSubject, type ClassId } from "@/lib/papers/taxonomy";
 
 const EXAMS = ["Daily", "Weekly", "Monthly", "Half Book Test", "Full Book Test", "Send Up", "Past Paper", "Other"];
 

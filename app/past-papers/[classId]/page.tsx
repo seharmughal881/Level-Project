@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeading from "@/components/papers/PageHeading";
-import { CLASSES, getClass, groupSubjects, parseClassId, paperCount, subjectsWithCounts } from "@/lib/papers";
+import { CLASSES, getClass, groupSubjects, parseClassId, paperCount, solvedCount, subjectsWithCounts } from "@/lib/papers";
 
 const GRADIENTS = [
   "from-emerald-400 via-teal-300 to-green-500",
@@ -44,7 +44,7 @@ export default async function ClassPage({ params }: Props) {
         <PageHeading
           title={`${cls.label} Class`}
           accent="Past Papers"
-          subtitle={`${cls.title} · ${paperCount(id).toLocaleString()} papers · choose a subject`}
+          subtitle={`${cls.title} · ${paperCount(id).toLocaleString()} papers · ${solvedCount(id)} solved compilations · choose a subject`}
           crumbs={[{ href: "/past-papers", label: "Past Papers" }, { href: `/past-papers/${id}`, label: cls.label }]}
         />
 
@@ -70,7 +70,12 @@ export default async function ClassPage({ params }: Props) {
                     <span className={`absolute bottom-2 right-3 text-[11px] font-semibold rounded-full px-2 py-0.5 ${s.count ? "bg-white/70 text-gray-800" : "bg-black/10 text-black/50"}`}>
                       {s.count ? `${s.count} papers` : "coming soon"}
                     </span>
-                    <ArrowRight className="absolute left-3 w-6 h-6 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                    {s.solved > 0 && (
+                      <span className="absolute bottom-2 left-3 text-[11px] font-semibold rounded-full px-2 py-0.5 bg-indigo-600/90 text-white">
+                        {s.solved} solved
+                      </span>
+                    )}
+                    <ArrowRight className="absolute left-3 top-3 w-6 h-6 text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
                   </Link>
                 ))}
               </div>

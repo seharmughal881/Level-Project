@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FileText, ClipboardList, Users, Activity, BookOpen, Settings } from "lucide-react";
 import { useStore, fmtDate } from "@/lib/store";
-import { totalPaperCount } from "@/lib/papers";
+import { totalPaperCount } from "@/lib/papers/stats";
 
 export default function DashboardPage() {
   const { session, subUsers, savedPapers, activities } = useStore();

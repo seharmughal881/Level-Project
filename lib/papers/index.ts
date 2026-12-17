@@ -1,52 +1,44 @@
+// Server-side access to the generated manifests. Client components must import from
+// "@/lib/papers/model" and "@/lib/papers/taxonomy" instead, so the JSON never ships to the browser.
 import manifest from "@/data/papers.json";
-import {
-  BOARDS,
-  CLASSES,
-  SUBJECTS,
-  YEARS,
-  getBoard,
-  getSubject,
-  type ClassId,
-  type Subject,
-} from "./taxonomy";
+import solvedManifest from "@/data/solved.json";
+import { BOARDS, SUBJECTS, YEARS, type ClassId, type Subject } from "./taxonomy";
+import type { Paper, Solved } from "./model";
 
 export * from "./taxonomy";
-
-export interface Paper {
-  class: ClassId;
-  subject: string;
-  year: number;
-  board: string;
-  url: string;
-  title?: string;
-}
+export * from "./model";
 
 const PAPERS = manifest.papers as Paper[];
+const SOLVED = solvedManifest.solved as Solved[];
 
-export function allPapers(): Paper[] {
-  return PAPERS;
-}
-
+export function allPapers(): Paper[] { return PAPERS; }
 export function papersFor(classId: ClassId, subject?: string): Paper[] {
   return PAPERS.filter((p) => p.class === classId && (!subject || p.subject === subject));
 }
-
-export function paperCount(classId: ClassId, subject?: string): number {
-  return papersFor(classId, subject).length;
+export function findPaper(classId: ClassId, subject: string, year: number, board: string): Paper | undefined {
+  return PAPERS.find((p) => p.class === classId && p.subject === subject && p.year === year && p.board === board);
+}
+export function paperCount(classId: ClassId, subject?: string): number { return papersFor(classId, subject).length; }
+export function totalPaperCount(): number { return PAPERS.length; }
+export function pdfCount(): number { return PAPERS.filter((p) => p.url).length; }
+export function yearRange(): [number, number] {
+  if (!PAPERS.length) return [YEARS[YEARS.length - 1], YEARS[0]];
+  let lo = Infinity, hi = -Infinity;
+  for (const p of PAPERS) { if (p.year < lo) lo = p.year; if (p.year > hi) hi = p.year; }
+  return [lo, hi];
 }
 
-export function totalPaperCount(): number {
-  return PAPERS.length;
+export function allSolved(): Solved[] { return SOLVED; }
+export function solvedFor(classId: ClassId, subject?: string): Solved[] {
+  return SOLVED.filter((s) => s.class === classId && (!subject || s.subject === subject));
 }
+export function solvedCount(classId?: ClassId): number { return classId ? solvedFor(classId).length : SOLVED.length; }
 
 export interface YearRow {
   year: number;
-  /** One cell per board, in BOARDS order; null when no paper is available yet. */
   cells: { board: (typeof BOARDS)[number]; paper: Paper | null }[];
   available: number;
 }
-
-/** Every year from newest to oldest, every board, with the paper (or null) in each cell. */
 export function yearMatrix(classId: ClassId, subject: string): YearRow[] {
   const list = papersFor(classId, subject);
   const index = new Map(list.map((p) => [`${p.year}/${p.board}`, p]));
@@ -56,35 +48,7 @@ export function yearMatrix(classId: ClassId, subject: string): YearRow[] {
   });
 }
 
-/** Subjects of a class with their paper counts, grouped by `group`. */
-export function subjectsWithCounts(classId: ClassId): (Subject & { count: number })[] {
-  return SUBJECTS[classId].map((s) => ({ ...s, count: paperCount(classId, s.slug) }));
+export function subjectsWithCounts(classId: ClassId): (Subject & { count: number; solved: number })[] {
+  return SUBJECTS[classId].map((s) => ({ ...s, count: paperCount(classId, s.slug), solved: solvedFor(classId, s.slug).length }));
 }
 
-export function groupSubjects<T extends Subject>(subjects: T[]): { group: string; subjects: T[] }[] {
-  const order: string[] = [];
-  const map = new Map<string, T[]>();
-  for (const s of subjects) {
-    const g = s.group ?? "Other";
-    if (!map.has(g)) { map.set(g, []); order.push(g); }
-    map.get(g)!.push(s);
-  }
-  return order.map((group) => ({ group, subjects: map.get(group)! }));
-}
-
-export function paperLabel(p: Paper): string {
-  const cls = CLASSES.find((c) => c.id === p.class)?.label ?? `${p.class}`;
-  const subj = getSubject(p.class, p.subject)?.name ?? p.subject;
-  const board = getBoard(p.board)?.name ?? p.board;
-  return `${cls} ${subj} – ${board} ${p.year}`;
-}
-
-export function paperFileName(p: Paper): string {
-  const subj = getSubject(p.class, p.subject)?.name ?? p.subject;
-  const board = getBoard(p.board)?.name ?? p.board;
-  return `${p.class}th_${subj}_${board}_${p.year}.pdf`.replace(/[^\w.\-]+/g, "_");
-}
-
-export function isLocal(p: Paper): boolean {
-  return p.url.startsWith("/");
-}

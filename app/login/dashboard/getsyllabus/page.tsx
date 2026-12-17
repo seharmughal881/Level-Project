@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { SUBJECTS, groupSubjects, paperCount, isClassId } from "@/lib/papers";
+import { SUBJECTS, isClassId } from "@/lib/papers/taxonomy";
+import { groupSubjects } from "@/lib/papers/model";
+import { paperCount } from "@/lib/papers/stats";
 
 // Books for classes without past papers (1st–8th). Shown for completeness; the
 // paper builder itself only works for 9th–12th where past papers exist.

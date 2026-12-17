@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Save, ArrowLeft } from "lucide-react";
 import PaperBrowser, { paperKey } from "@/components/papers/PaperBrowser";
 import { savePaper } from "@/lib/store";
-import type { ClassId, Paper } from "@/lib/papers";
+import type { ClassId } from "@/lib/papers/taxonomy";
+import { viewerPath, type Paper } from "@/lib/papers/model";
 
 const EXAMS = ["Daily", "Weekly", "Monthly", "Half Book Test", "Full Book Test", "Send Up", "Other"];
 
@@ -28,7 +29,7 @@ export default function PaperBuilder({ classId, classLabel, subject, subjectName
 
   const save = () => {
     if (!paperName.trim()) { setError("Give the paper a name."); return; }
-    const items = papers.filter((p) => selected.has(paperKey(p))).map((p) => ({ class: p.class, subject: p.subject, year: p.year, board: p.board, url: p.url }));
+    const items = papers.filter((p) => selected.has(paperKey(p))).map((p) => ({ class: p.class, subject: p.subject, year: p.year, board: p.board, url: p.url ?? viewerPath(p) }));
     if (items.length === 0) { setError("Select at least one past paper to include."); return; }
     savePaper({ paperName: paperName.trim(), examName, classId, subject, items });
     router.push("/login/dashboard/savedpapers");

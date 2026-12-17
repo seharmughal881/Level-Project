@@ -13,25 +13,39 @@ npm run lint
 
 ## Past papers
 
-Papers are **data, not pages**. Three routes render everything:
+Papers are **data, not pages**. Four routes and one API render everything:
 
 | route | shows |
 |---|---|
-| `/past-papers` | classes 9th–12th |
-| `/past-papers/[classId]` | subjects of that class, grouped (Science / Arts / Compulsory / F.Sc / I.Com …) |
-| `/past-papers/[classId]/[subject]` | every year 2011–2025 × every board, with View / Download for available papers |
+| `/past-papers` | classes 9th–12th with counts |
+| `/past-papers/[classId]` | subjects of that class, grouped (Science / Arts / Compulsory / F.Sc / I.Com …), paper + solved counts |
+| `/past-papers/[classId]/[subject]` | solved compilations for the subject, then every year × every board with View / Download / Solved |
+| `/past-papers/[classId]/[subject]/[year]/[board]` | one paper: embedded PDF, or the scanned pages with a tabbed viewer; links to other boards / years |
+| `/api/paper-pdf/[classId]/[subject]/[year]/[board]` | always a PDF: redirects to the file, or binds the scan images into a PDF on the fly (`lib/papers/pdf.ts`) |
+
+Two kinds of paper exist in the manifest:
+
+- **PDF** – `url` (and `files[]` when Group I / Group II are separate files). Linked from the source site; `npm run papers:fetch` mirrors them into `public/pdfs/`.
+- **Scanned** – `pages[]` of JPG images (objective / subjective per group, Urdu / English medium) for the years no PDF exists. Shown in `PaperScanViewer`; downloadable through the API route.
+
+**Solved papers** are compilations (one PDF per class + subject, sometimes per board) published by third-party teachers; `data/solved.json` lists them and every card whose class/subject/board/year falls inside a compilation shows a **Solved** button.
 
 - Taxonomy (classes, subjects, boards, years): `lib/papers/taxonomy.ts`
-- Manifest the site reads: `data/papers.json` (generated, do not edit by hand)
-- Sources: `scripts/sources/*.csv` — one row per paper, see `scripts/sources/README.md`
-- Pipeline: `scripts/fetch-papers.mjs`
+- Client-safe types/helpers: `lib/papers/model.ts`; counters: `lib/papers/stats.ts`; server data access: `lib/papers/index.ts`
+- Manifests the site reads: `data/papers.json`, `data/solved.json`, `data/stats.json` (generated, do not edit by hand)
+- Sources and scrapers: `scripts/sources/`, `scripts/scrape/` — see `scripts/sources/README.md`
+- Pipeline: `scripts/fetch-papers.mjs` (runs automatically before `next build`)
 
 ```bash
-npm run papers:scrape -- "<page url>"  > scripts/sources/<name>.csv   # list PDF links on a page as CSV rows
-npm run papers:build                                                    # validate + write data/papers.json
-npm run papers:fetch                                                    # also download remote PDFs into public/pdfs/<class>/<subject>/<year>/<board>.pdf
-npm run papers:check                                                    # HEAD-check every remote link
+npm run papers:scrape:ustad360     # PDF links 2018 onward (ustad360.com)
+npm run papers:scrape:ilmkidunya   # scanned pages for the remaining years (ilmkidunya.com) – slow, cache with SCRAPE_CACHE=<dir>
+npm run papers:scrape:solved       # solved-paper candidates → review → scripts/sources/solved.csv
+npm run papers:build               # validate + write data/*.json
+npm run papers:check               # HEAD-check every remote link
+npm run papers:fetch               # optional: mirror remote PDFs into public/pdfs/<class>/<subject>/<year>/<board>.pdf
 ```
+
+Sources are credited on every card ("source: …"). Where a source site says in `robots.txt` that it does not want automated clients (e.g. pastpapers.info) it is not used.
 
 Old URLs (`/PDF/biology`, `/past-papers9`, `/past/pastpaper10`, …) permanently redirect to the new routes (`next.config.ts`, `data/legacy-routes.json`).
 
@@ -51,16 +65,19 @@ There is no backend yet. Everything the portal does is persisted in the browser 
 ```
 app/
   page.tsx                 home
-  past-papers/             archive (3 routes)
+  past-papers/             archive (4 routes)
+  api/paper-pdf/           PDF endpoint (redirect or scans → PDF)
   register/ demo/ contact/ public pages
   login/                   portal: layout.tsx guards every /login/dashboard/* route
 components/
-  papers/                  PaperBrowser (filters + cards), PaperBuilder (select + save), PageHeading
+  papers/                  PaperBrowser (filters + cards), PaperScanViewer, SolvedList, PaperBuilder (select + save), PageHeading
 lib/
-  papers/                  taxonomy + query helpers over data/papers.json
+  papers/                  taxonomy, model (client-safe), stats, index (server data), pdf (JPEG → PDF)
   store.ts                 localStorage persistence + useStore() hook
 scripts/
-  fetch-papers.mjs         CSV → manifest (+ optional download / link-check / scrape)
-  sources/                 CSV inputs
+  fetch-papers.mjs         sources → data/*.json (+ optional download / link-check / scrape)
+  scrape/                  ustad360.mjs, ilmkidunya.mjs, solved.mjs, pakcity.mjs, lib.mjs
+  lib/taxonomy.mjs         loads lib/papers/taxonomy.ts for the Node scripts
+  sources/                 CSV / JSON inputs
 public/pdfs/<class>/<subject>/<year>/<board>.pdf
 ```

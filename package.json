@@ -11,7 +11,10 @@
     "papers:build": "node scripts/fetch-papers.mjs",
     "papers:fetch": "node scripts/fetch-papers.mjs --download",
     "papers:check": "node scripts/fetch-papers.mjs --check",
-    "papers:scrape": "node scripts/fetch-papers.mjs --scrape"
+    "papers:scrape": "node scripts/fetch-papers.mjs --scrape",
+    "papers:scrape:ustad360": "node scripts/scrape/ustad360.mjs",
+    "papers:scrape:ilmkidunya": "node scripts/scrape/ilmkidunya.mjs --index && node scripts/scrape/ilmkidunya.mjs --images",
+    "papers:scrape:solved": "node scripts/scrape/solved.mjs && node scripts/scrape/pakcity.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
