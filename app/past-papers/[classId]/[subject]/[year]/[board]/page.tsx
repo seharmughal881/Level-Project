@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import PageHeading from "@/components/papers/PageHeading";
 import SolvedList from "@/components/papers/SolvedList";
 import PaperScanViewer from "@/components/papers/PaperScanViewer";
+import PaperActions from "@/components/student/PaperActions";
 import {
   findPaper,
   getBoard,
@@ -15,6 +16,7 @@ import {
   papersFor,
   parseClassId,
   paperFileName,
+  paperKey,
   paperLabel,
   solvedFor,
   solvedForPaper,
@@ -100,6 +102,7 @@ export default async function PaperPage({ params }: Props) {
                 </a>
               )}
             </span>
+            <PaperActions paperKey={paperKey(paper)} />
           </div>
 
           {/* document */}

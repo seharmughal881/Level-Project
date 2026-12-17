@@ -1,0 +1,78 @@
+"use client";
+
+// Frame for every /student page: loads the profile, shows onboarding until one exists,
+// then the sub-navigation and the page. Loading, error and empty states live here once.
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import { GraduationCap, LayoutDashboard, Library as LibraryIcon, Settings } from "lucide-react";
+import { useRepoQuery, type StudentProfile } from "@/lib/data";
+import Dashboard from "./Dashboard";
+import Library from "./Library";
+import ProfileForm from "./ProfileForm";
+import SettingsPanel from "./SettingsPanel";
+import { ErrorState, Skeleton } from "./ui";
+
+export type StudentPage = "dashboard" | "library" | "settings";
+
+const TABS = [
+  { href: "/student", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/student/library", label: "My papers", icon: LibraryIcon },
+  { href: "/student/settings", label: "Settings", icon: Settings },
+];
+
+function Page({ page, profile }: { page: StudentPage; profile: StudentProfile }) {
+  if (page === "library") return <Suspense fallback={<Skeleton className="h-40" />}><Library profile={profile} /></Suspense>;
+  if (page === "settings") return <SettingsPanel profile={profile} />;
+  return <Dashboard profile={profile} />;
+}
+
+export default function StudentShell({ page }: { page: StudentPage }) {
+  const pathname = usePathname();
+  const { data: profile, loading, error, reload } = useRepoQuery((repo) => repo.profile.get());
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
+      {loading ? (
+        <div className="space-y-4" aria-busy="true" aria-label="Loading your dashboard">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-40 w-full" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}</div>
+        </div>
+      ) : error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !profile || !profile.classId ? (
+        <Onboarding />
+      ) : (
+        <>
+          <nav aria-label="Student" className="mb-6 flex gap-1 overflow-x-auto rounded-xl bg-[#E8F3EA] p-1">
+            {TABS.map((t) => {
+              const active = t.href === "/student" ? pathname === "/student" : pathname.startsWith(t.href);
+              return (
+                <Link key={t.href} href={t.href} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${active ? "bg-white text-[#2f855a] shadow-sm" : "text-gray-700 hover:bg-white/60"}`} aria-current={active ? "page" : undefined}>
+                  <t.icon size={16} /> {t.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <Page page={page} profile={profile} />
+        </>
+      )}
+    </main>
+  );
+}
+
+function Onboarding() {
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-8 rounded-2xl bg-gradient-to-br from-[#2f855a] to-teal-600 p-6 text-white sm:p-8">
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide"><GraduationCap size={14} /> Student zone</span>
+        <h1 className="mt-3 text-2xl font-bold sm:text-3xl">Set up your preparation</h1>
+        <p className="mt-2 max-w-xl text-sm text-emerald-50">Tell us your class, board and subjects. Your dashboard will track every past paper you open or complete, show subject-wise progress and count down to your exam. Everything is saved on this device.</p>
+      </div>
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <ProfileForm initial={null} submitLabel="Create my dashboard" />
+      </div>
+    </div>
+  );
+}

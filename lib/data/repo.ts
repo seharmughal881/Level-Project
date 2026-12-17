@@ -1,9 +1,10 @@
-// The one contract UI code talks to for student data. Two implementations are planned:
-// LocalRepo (IndexedDB, ships now) and ApiRepo (route handlers + database, later). Components
-// must import from "@/lib/data" and never touch storage directly.
-import type { Attempt, AttemptAnswer, Bookmark, Note, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
+// The one contract UI code talks to for student data. Implementations: LocalRepo over
+// localStorage (ships now) or IndexedDB, and later an API-backed repo. Components must
+// import from "@/lib/data" and never touch storage directly.
+import type { Attempt, AttemptAnswer, Bookmark, Completion, Note, PaperView, StudentDataExport, StudentProfile, StudyPlan, StudyTask } from "./types";
 
 export type Unsubscribe = () => void;
+export type ProfileInput = Partial<Omit<StudentProfile, "id" | "createdAt" | "updatedAt">>;
 
 export interface StudentRepo {
   /** Fires after any write; used by the React hook to re-read. */
@@ -12,12 +13,25 @@ export interface StudentRepo {
   profile: {
     get(): Promise<StudentProfile | null>;
     /** Creates the profile on first call, updates it afterwards. */
-    save(patch: Partial<Omit<StudentProfile, "id" | "createdAt" | "updatedAt">>): Promise<StudentProfile>;
+    save(patch: ProfileInput): Promise<StudentProfile>;
+  };
+  views: {
+    list(): Promise<PaperView[]>;
+    /** Upserts the row for this paper and bumps its counter. */
+    record(paperKey: string): Promise<PaperView>;
+    remove(paperKey: string): Promise<void>;
+  };
+  completions: {
+    list(): Promise<Completion[]>;
+    has(paperKey: string): Promise<boolean>;
+    /** Marks done (with optional self score) or, if already done, un-marks. Resolves to the new state. */
+    toggle(paperKey: string, score?: { score: number; maxScore: number }): Promise<boolean>;
+    remove(paperKey: string): Promise<void>;
   };
   bookmarks: {
     list(): Promise<Bookmark[]>;
     has(paperKey: string): Promise<boolean>;
-    toggle(paperKey: string): Promise<boolean>; // resolves to the new state
+    toggle(paperKey: string): Promise<boolean>;
     remove(paperKey: string): Promise<void>;
   };
   notes: {

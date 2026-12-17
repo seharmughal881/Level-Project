@@ -15,7 +15,30 @@ export interface StudentProfile extends BaseRecord {
   email?: string;
   classId?: ClassId;
   board?: string;
-  examDate?: string; // ISO date of the next board exam, drives the planner
+  /** Subject slugs the student is preparing (within classId). */
+  subjects: string[];
+  /** ISO date (YYYY-MM-DD) of the next board exam; drives the countdown. */
+  examDate?: string;
+  /** Papers the student aims to study per day. */
+  dailyTarget: number;
+}
+
+/** One row per paper the student has opened; updated on every visit. */
+export interface PaperView extends BaseRecord {
+  userId: string;
+  paperKey: string;
+  firstViewedAt: string;
+  lastViewedAt: string;
+  count: number;
+}
+
+/** The student marked a paper as done, optionally with a self-assessed score. */
+export interface Completion extends BaseRecord {
+  userId: string;
+  paperKey: string;
+  completedAt: string;
+  score?: number;
+  maxScore?: number;
 }
 
 export interface Bookmark extends BaseRecord {
@@ -69,9 +92,11 @@ export interface StudyTask extends BaseRecord {
 
 /** Everything a device holds, for export/import and for the future one-time upload to a backend. */
 export interface StudentDataExport {
-  version: 1;
+  version: 2;
   exportedAt: string;
   profile: StudentProfile | null;
+  views: PaperView[];
+  completions: Completion[];
   bookmarks: Bookmark[];
   notes: Note[];
   attempts: Attempt[];

@@ -64,9 +64,20 @@ There is no backend yet. Everything the portal does is persisted in the browser 
 - Account Activities: audit log of everything above.
 - Change Password, Settings (institute name, address, contact, login email).
 
-## Student data layer (`lib/data/`)
+## Student zone (`/student`)
 
-Foundation for the student side of the platform. `StudentRepo` (`repo.ts`) is the only contract UI code may use; `LocalRepo` (`local-repo.ts`) implements it on IndexedDB through the small wrapper in `idb.ts`, with export/import so a device's data can be uploaded when a backend exists. Records (`types.ts`) carry UUID ids and ISO timestamps and reference papers by their `class/subject/year/board` key, so they map one-to-one onto database tables. `getRepo()` and the `useRepoQuery` hook live in `index.ts`.
+A dashboard for matric and intermediate students, built on the archive. No account is needed yet: the profile and all activity live in this browser.
+
+- `/student` – onboarding (name, class, board, subjects, exam date, daily target) the first time; afterwards the dashboard: exam countdown, papers viewed / completed / saved, day streak, overall preparation ring, subject-wise progress bars, today's target, "Continue learning" (papers opened but not completed, plus the newest unseen paper per subject), recently viewed and saved papers.
+- `/student/library` – saved, recently viewed and completed papers with remove actions.
+- `/student/settings` – edit the profile, download / restore a JSON backup, delete all data.
+- Every paper page records a view and offers **Save paper** and **Mark as completed** (`components/student/PaperActions.tsx`).
+
+All numbers come from recorded activity. "Preparation scope" = papers of the student's class, chosen subjects and board (or every board when none is chosen); progress is completed papers in that scope.
+
+### Student data layer (`lib/data/`)
+
+`StudentRepo` (`repo.ts`) is the only contract UI code may use. `LocalRepo` (`local-repo.ts`) implements it over `Tables` (`storage.ts`), a table-shaped storage service with two backends: **localStorage** (default) and **IndexedDB** (`idb.ts`; opt in with `localStorage.setItem("ptp.student.backend", "idb")` before first use). Records (`types.ts`) carry UUID ids and ISO timestamps and reference papers by their `class/subject/year/board` key, so they map one-to-one onto database tables; `exportAll` / `importAll` move a device's data. Dashboard numbers are pure functions in `metrics.ts`. `getRepo()` and the `useRepoQuery` hook (loading / error / data) live in `index.ts`.
 
 ## Layout
 
@@ -75,15 +86,18 @@ app/
   page.tsx                 home
   past-papers/             archive (4 routes)
   search/                  search page
+  student/                 student zone: dashboard, library, settings
   sitemap.ts robots.ts manifest.ts not-found.tsx
   api/paper-pdf/           PDF endpoint (redirect or scans → PDF)
   register/ demo/ contact/ public pages
   login/                   portal: layout.tsx guards every /login/dashboard/* route
 components/
   papers/                  PaperBrowser (filters + cards), PaperScanViewer, SolvedList, PaperBuilder (select + save), PageHeading
+  student/                 StudentShell, Dashboard, Library, SettingsPanel, ProfileForm, PaperActions, ui
+  search/                  SearchBox
 lib/
   papers/                  taxonomy, model (client-safe), stats, search (client-safe), index (server data), pdf (JPEG → PDF)
-  data/                    student repository contract + IndexedDB implementation
+  data/                    student repository contract, storage service (localStorage / IndexedDB), metrics
   site.ts                  site name / origin / theme
   store.ts                 localStorage persistence + useStore() hook
 scripts/

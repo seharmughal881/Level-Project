@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/demo", label: "Video" },
   { href: "/login", label: "Trial Account" },
   { href: "/past-papers", label: "Past Papers" },
+  { href: "/student", label: "Student Zone" },
   { href: "/contact", label: "Contact" },
 ];
 
