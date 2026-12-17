@@ -7,7 +7,7 @@
 import { chaptersFor, questionsFor, subjectsWithQuestions, type Question } from "@/lib/questions";
 import { evidenceLabel, appearancePath } from "@/lib/questions/model";
 import { getSubject, type ClassId } from "@/lib/papers/taxonomy";
-import { CHALLENGE_SIZE, dayIndex, interleaveByGroup, seedFrom, windowFrom, type ChallengeQuestion, type DailyChallenge } from "./challenge";
+import { CHALLENGE_SIZE, dayIndex, interleaveByGroup, pickForDay, seedFrom, type ChallengeQuestion, type DailyChallenge } from "./challenge";
 import type { DayKey } from "./activity";
 
 function project(q: Question, chapterNames: Map<string, string>): ChallengeQuestion {
@@ -71,14 +71,15 @@ export function dailyChallenge({ classId, subjects, date, size = CHALLENGE_SIZE 
 
   const chapterNames = new Map(chaptersFor(classId).map((c) => [c.slug, c.name]));
   const ordered = interleaveByGroup(pool, seedFrom(classId, [...chosen].sort().join(",")), (q) => q.subject);
-  const picked = windowFrom(ordered, dayIndex(date) * size, size);
+  const picked = pickForDay(ordered, dayIndex(date), size, (q) => q.id);
   const questions = picked.map((q) => project(q, chapterNames));
 
   const notes: string[] = [];
   if (usingAll && subjects.length > 0) {
     notes.push("None of your subjects has a question bank yet, so today's questions come from across your class.");
   }
-  if (pool.length <= size) {
+  // Below two days' worth, some of today's questions were necessarily seen recently. Say so.
+  if (pool.length < size * 2) {
     notes.push(`The bank holds ${pool.length} question${pool.length === 1 ? "" : "s"} for your subjects so far, so these will come round again.`);
   }
 

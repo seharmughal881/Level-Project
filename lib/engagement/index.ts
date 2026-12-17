@@ -8,6 +8,7 @@ import { getRepo, useRepoQuery, type StudentProfile } from "@/lib/data";
 import { scopeOf, type IndexRow } from "@/lib/data/metrics";
 import { loadIndex } from "@/lib/papers/search";
 import type { AttemptAnswer } from "@/lib/data/types";
+import { todayKey } from "./activity";
 import { evaluateBadges, unrecordedBadgeIds, type BadgeState } from "./badges";
 import { buildSummary, type EngagementSummary } from "./summary";
 
@@ -51,9 +52,37 @@ export function useEngagement(profile: StudentProfile): EngagementState {
     return { views, completions, bookmarks, notes, attempts, answersByAttempt, revisions, awards, index };
   }, [profile.id]);
 
+  // The summary is dated. Without this, a tab left open overnight keeps showing yesterday as
+  // "today" — the streak, the week strip and the challenge all stay a day behind — until some
+  // write happens to force a reload. Re-date it as the day turns, and when the tab comes back to
+  // the front after the machine has been asleep.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timer = 0;
+    const atNextMidnight = () => {
+      const t = new Date();
+      // A few seconds past the hour, so the new date is unambiguous when the handler runs.
+      const next = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 0, 0, 5).getTime() - t.getTime();
+      timer = window.setTimeout(() => { setNow(new Date()); atNextMidnight(); }, Math.max(1000, next));
+    };
+    atNextMidnight();
+    const refresh = () => {
+      if (document.hidden) return;
+      setNow((prev) => (todayKey(prev) === todayKey() ? prev : new Date()));
+    };
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+
   const summary = useMemo(() => {
     if (!data) return undefined;
     return buildSummary({
+      now,
       profile,
       views: data.views,
       completions: data.completions,
@@ -65,7 +94,7 @@ export function useEngagement(profile: StudentProfile): EngagementState {
       awards: data.awards,
       scope: scopeOf(data.index, profile),
     });
-  }, [data, profile]);
+  }, [data, profile, now]);
 
   const badges = useMemo(() => (summary ? evaluateBadges(summary) : []), [summary]);
 

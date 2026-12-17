@@ -3,7 +3,7 @@
 //
 // Past weeks are reported exactly as the records say. A week with nothing in it is shown as a
 // week with nothing in it — there is no credit for weeks the student did not study.
-import { addDays, dayRange, daysBetween, startOfWeek, todayKey, type DayActivity, type DayKey } from "./activity";
+import { activeDays, addDays, dayRange, daysBetween, startOfWeek, todayKey, type DayActivity, type DayKey } from "./activity";
 
 export interface WeekSummary {
   start: DayKey;
@@ -58,6 +58,24 @@ export function recentWeeks(activity: Map<DayKey, DayActivity>, target: number, 
   const today = todayKey(now);
   const thisWeek = startOfWeek(today);
   return Array.from({ length: Math.max(1, weeks) }, (_, i) => summarise(addDays(thisWeek, -7 * i), activity, target, today));
+}
+
+/**
+ * Every week from the student's first recorded day to the week in progress, newest first.
+ *
+ * Badge progress is counted over this rather than over a fixed recent window. A 12-week window
+ * holding the week in progress can only ever contain 11 finished weeks, so a 12-week badge
+ * would be unreachable; and weeks ageing out of a fixed window would make an already-earned
+ * number fall again. History only grows, so a count over history only grows.
+ */
+export function allWeeks(activity: Map<DayKey, DayActivity>, target: number, now: Date = new Date()): WeekSummary[] {
+  const today = todayKey(now);
+  const thisWeek = startOfWeek(today);
+  const first = [...activeDays(activity)].sort()[0];
+  if (!first) return [summarise(thisWeek, activity, target, today)];
+  const firstWeek = startOfWeek(first);
+  const count = Math.max(1, Math.floor(daysBetween(firstWeek, thisWeek) / 7) + 1);
+  return Array.from({ length: count }, (_, i) => summarise(addDays(thisWeek, -7 * i), activity, target, today));
 }
 
 /**

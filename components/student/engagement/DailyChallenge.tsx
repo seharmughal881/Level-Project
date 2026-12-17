@@ -312,11 +312,20 @@ function QuestionCard({ question, number, total, recorded, revealed, busy, onRev
                   : "border-gray-200 bg-white opacity-70";
             return (
               <li key={o.id}>
-                <button type="button" disabled={busy || answered} onClick={() => onAnswer(o.id)} className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition ${tone} disabled:cursor-default`}>
+                <button
+                  type="button"
+                  aria-pressed={picked}
+                  disabled={busy || answered}
+                  onClick={() => onAnswer(o.id)}
+                  className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition ${tone} disabled:cursor-default`}
+                >
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold uppercase text-gray-500">{o.id}</span>
                   <span className="flex-1 text-gray-800">{o.text}</span>
-                  {show && isAnswer && <Check size={16} className="mt-0.5 shrink-0 text-emerald-600" />}
-                  {show && picked && !isAnswer && <X size={16} className="mt-0.5 shrink-0 text-red-500" />}
+                  {/* The tick and cross carry the result in colour and shape; this says it in words. */}
+                  {show && isAnswer && <span className="sr-only">Correct answer</span>}
+                  {show && picked && !isAnswer && <span className="sr-only">Your answer, incorrect</span>}
+                  {show && isAnswer && <Check size={16} aria-hidden className="mt-0.5 shrink-0 text-emerald-600" />}
+                  {show && picked && !isAnswer && <X size={16} aria-hidden className="mt-0.5 shrink-0 text-red-500" />}
                 </button>
               </li>
             );

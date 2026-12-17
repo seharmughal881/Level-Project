@@ -8,7 +8,7 @@ import { overallProgress, subjectProgress, type PaperRef, type SubjectProgress }
 import type { Attempt, AttemptAnswer, Award, Bookmark, Completion, Note, PaperView, Revision, StudentProfile } from "@/lib/data/types";
 import { activityByDay, daysBetween, hourOf, papersOn, streakState, todayKey, weekdayOf, type DayActivity, type DayKey, type StreakState } from "./activity";
 import { challengeDays, summariseChallenges, type ChallengeDay, type ChallengeSummary } from "./challenge";
-import { currentWeek, recentWeeks, weekGoalStreak, weeksMet, type WeekSummary } from "./goals";
+import { allWeeks, currentWeek, recentWeeks, suggestedWeeklyTarget, weekGoalStreak, weeksMet, type WeekSummary } from "./goals";
 import { coldSubjects, dueRevisions, type ColdSubject, type DueRevision } from "./revision";
 
 export interface EngagementRecords {
@@ -88,9 +88,14 @@ export function buildSummary(r: EngagementRecords): EngagementSummary {
   const activity = activityByDay({ views: r.views, completions: r.completions, revisions: r.revisions, challengeDays: challenge.days });
 
   const streak = streakState(activity, now);
-  const target = r.profile.weeklyTarget;
+  // The repository normalises the stored profile, but buildSummary is a pure function over
+  // whatever it is handed, so it does not assume that happened: an undefined target would
+  // otherwise divide into NaN and show up as a blank goal card.
+  const target = r.profile.weeklyTarget >= 1 ? r.profile.weeklyTarget : suggestedWeeklyTarget(r.profile.dailyTarget >= 1 ? r.profile.dailyTarget : 2);
   const week = currentWeek(activity, target, now);
+  // Twelve weeks for the chart; the whole history for the counts behind the badges.
   const weeks = recentWeeks(activity, target, 12, now);
+  const everyWeek = allWeeks(activity, target, now);
 
   const subjects = subjectProgress(r.scope, r.views, r.completions, r.profile.subjects);
   const overall = overallProgress(r.scope, r.completions);
@@ -126,8 +131,8 @@ export function buildSummary(r: EngagementRecords): EngagementSummary {
     streak,
     week,
     weeks,
-    weeksMet: weeksMet(weeks),
-    weekStreak: weekGoalStreak(weeks),
+    weeksMet: weeksMet(everyWeek),
+    weekStreak: weekGoalStreak(everyWeek),
 
     overall,
     subjects,

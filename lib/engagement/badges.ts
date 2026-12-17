@@ -86,7 +86,10 @@ const BREADTH_BADGES: BadgeDef[] = [
 
 const HABIT_BADGES: BadgeDef[] = [
   { id: "revise-10", title: "Revisited ten", description: "Revise 10 papers you had already completed.", group: "habit", tier: 2, icon: "RotateCcw", progress: at(10, (s) => s.revised) },
-  { id: "revise-all-due", title: "Nothing overdue", description: "Clear every paper that was due for revision.", group: "habit", tier: 3, icon: "CalendarX2", progress: (s) => ({ value: s.completed > 0 && s.due.length === 0 ? 1 : 0, target: 1 }) },
+  // Earned only by having actually revised something and left nothing outstanding. The old test
+  // was "completed a paper and nothing is due", which is true the day after a first completion —
+  // before any paper has reached its revision date — so it awarded work that had not been done.
+  { id: "revise-all-due", title: "Nothing overdue", description: "Revise your papers and leave nothing past its revision date.", group: "habit", tier: 3, icon: "CalendarX2", progress: (s) => ({ value: s.revised > 0 && s.due.length === 0 ? 1 : 0, target: 1 }) },
   { id: "notes-5", title: "Note taker", description: "Write notes on 5 papers.", group: "habit", tier: 2, icon: "NotebookPen", progress: at(5, (s) => s.notes) },
   { id: "saved-10", title: "Well stocked", description: "Save 10 papers for later.", group: "habit", tier: 1, icon: "BookMarked", progress: at(10, (s) => s.bookmarks) },
 ];

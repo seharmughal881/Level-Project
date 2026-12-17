@@ -131,6 +131,8 @@ export interface StudentDataExport {
   attemptAnswers: AttemptAnswer[];
   plans: StudyPlan[];
   tasks: StudyTask[];
-  awards: Award[];
-  revisions: Revision[];
+  // Optional: a backup written by a build that predates these stores restores with them empty,
+  // and each agent's stores land in this export separately.
+  awards?: Award[];
+  revisions?: Revision[];
 }

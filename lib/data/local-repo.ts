@@ -39,6 +39,19 @@ const stamp = <T extends object>(r: T): T & BaseRecord => {
   return { ...r, id: b.id ?? uuid(), createdAt: b.createdAt ?? now(), updatedAt: now() };
 };
 
+/**
+ * Fills in anything a stored profile is missing. Fields were added to StudentProfile over time,
+ * so a record saved by an older build is a valid record with holes in it, not a broken one.
+ */
+function withProfileDefaults<T extends StudentProfile>(p: T): T {
+  const next = { ...p };
+  if (!Array.isArray(next.subjects)) next.subjects = [];
+  if (!(next.dailyTarget >= 1)) next.dailyTarget = 2;
+  if (!(next.weeklyTarget >= 1)) next.weeklyTarget = Math.max(1, Math.round(next.dailyTarget * 5));
+  if (typeof next.revisionReminders !== "boolean") next.revisionReminders = true;
+  return next;
+}
+
 export class LocalRepo implements StudentRepo {
   constructor(private readonly t: Tables) {}
 
@@ -56,16 +69,18 @@ export class LocalRepo implements StudentRepo {
   private byKey<T extends { paperKey: string }>(store: string, paperKey: string) { return this.t.getAllBy<T>(store, "paperKey", paperKey).then((r) => r[0]); }
 
   profile = {
-    get: async (): Promise<StudentProfile | null> => (await this.t.getAll<StudentProfile>(S.profile))[0] ?? null,
+    // Normalised on the way out as well as in. A profile written before weekly goals existed
+    // carries neither field, and a reader that trusted the stored shape would compute NaN from
+    // an undefined target. Saving repairs the stored record; reading repairs what callers see
+    // whether or not a save has happened yet.
+    get: async (): Promise<StudentProfile | null> => {
+      const row = (await this.t.getAll<StudentProfile>(S.profile))[0];
+      return row ? withProfileDefaults(row) : null;
+    },
     save: async (patch: ProfileInput): Promise<StudentProfile> => {
       const cur = await this.profile.get();
       const base: Omit<StudentProfile, keyof BaseRecord> = cur ?? { name: "", subjects: [], dailyTarget: 2, weeklyTarget: 10, revisionReminders: true };
-      const next = stamp({ ...base, ...patch }) as StudentProfile;
-      if (!Array.isArray(next.subjects)) next.subjects = [];
-      if (!(next.dailyTarget >= 1)) next.dailyTarget = 2;
-      // Profiles written before weekly goals existed carry neither field; fill them in on first save.
-      if (!(next.weeklyTarget >= 1)) next.weeklyTarget = next.dailyTarget * 5;
-      if (typeof next.revisionReminders !== "boolean") next.revisionReminders = true;
+      const next = withProfileDefaults(stamp({ ...base, ...patch }) as StudentProfile);
       await this.t.put(S.profile, next);
       this.notify();
       return next;
@@ -160,7 +175,17 @@ export class LocalRepo implements StudentRepo {
   };
 
   awards = {
-    list: () => this.t.getAll<Award>(S.awards),
+    // Deduped on read: localStorage has no unique index, so two tabs granting the same badge in
+    // the same instant can both write it. One badge is earned once however many rows exist.
+    list: async () => {
+      const rows = (await this.t.getAll<Award>(S.awards)).sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
+      const seen = new Set<string>();
+      return rows.filter((a) => {
+        if (seen.has(a.badgeId)) return false;
+        seen.add(a.badgeId);
+        return true;
+      });
+    },
     grant: async (badgeIds: readonly string[]) => {
       const held = new Set((await this.t.getAll<Award>(S.awards)).map((a) => a.badgeId));
       const fresh = [...new Set(badgeIds)].filter((id) => id && !held.has(id));

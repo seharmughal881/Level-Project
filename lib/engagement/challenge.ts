@@ -13,8 +13,7 @@
 // when the page is reloaded and every student in the same class sees the same question of the day.
 import type { ClassId } from "@/lib/papers/taxonomy";
 import type { Attempt, AttemptAnswer } from "@/lib/data/types";
-import { dayOf } from "@/lib/data/metrics";
-import { addDays, daysBetween, todayKey, type DayKey } from "./activity";
+import { addDays, todayKey, type DayKey } from "./activity";
 
 /** How many questions a daily challenge holds, at most. */
 export const CHALLENGE_SIZE = 5;
@@ -105,32 +104,6 @@ export function shuffleSeeded<T>(items: readonly T[], seed: number): T[] {
 }
 
 /**
- * Pick up to `size` items, spread across groups so one subject cannot take the whole day.
- * Deterministic for a given seed.
- */
-export function pickSpread<T>(pool: readonly T[], seed: number, size: number, groupOf: (item: T) => string): T[] {
-  if (pool.length <= size) return shuffleSeeded(pool, seed);
-  const groups = new Map<string, T[]>();
-  for (const item of shuffleSeeded(pool, seed)) {
-    const g = groupOf(item);
-    if (!groups.has(g)) groups.set(g, []);
-    groups.get(g)!.push(item);
-  }
-  const order = shuffleSeeded([...groups.keys()], seed ^ 0x9e3779b9);
-  const out: T[] = [];
-  for (let round = 0; out.length < size; round++) {
-    let tookAny = false;
-    for (const g of order) {
-      const bucket = groups.get(g)!;
-      if (round < bucket.length) { out.push(bucket[round]); tookAny = true; }
-      if (out.length >= size) break;
-    }
-    if (!tookAny) break;
-  }
-  return out;
-}
-
-/**
  * Order a pool so consecutive items come from different groups (subjects), deterministically.
  * Used instead of a plain shuffle so one subject cannot take over a day.
  */
@@ -160,6 +133,42 @@ export function windowFrom<T>(pool: readonly T[], offset: number, size: number):
   const n = Math.min(size, pool.length);
   const start = ((offset % pool.length) + pool.length) % pool.length;
   return Array.from({ length: n }, (_, i) => pool[(start + i) % pool.length]);
+}
+
+/**
+ * The day's questions, taken from an ordered pool.
+ *
+ * Dealing `size` per day straight off the pool is not enough: unless the pool divides exactly by
+ * `size` the window wraps onto its own start, so with 13 questions and 5 a day, day three repeats
+ * two of day one's. Where the pool holds at least two days' worth this drops anything yesterday
+ * used and backfills from the questions after it, which is then exactly achievable — consecutive
+ * days share nothing.
+ *
+ * Below that there is no choice: 7 questions at 5 a day must repeat 3 of them. There it rotates
+ * evenly instead, so the repeats are always the least recently seen, and `dailyChallenge` tells
+ * the student on the page that the bank is still small.
+ */
+export function pickForDay<T>(ordered: readonly T[], day: number, size: number, idOf: (item: T) => string): T[] {
+  const n = Math.min(size, ordered.length);
+  if (n === 0) return [];
+  if (ordered.length < n * 2) return windowFrom(ordered, day * size, n);
+
+  const yesterday = new Set(windowFrom(ordered, (day - 1) * size, n).map(idOf));
+  const today = windowFrom(ordered, day * size, n);
+  const out = today.filter((q) => !yesterday.has(idOf(q)));
+  if (out.length === n) return out;
+
+  // Walk on from the end of today's window. With two days' worth in the pool there are always
+  // enough untouched questions to finish the day, so this never has to fall back on yesterday's.
+  const taken = new Set(out.map(idOf));
+  for (let i = 0; i < ordered.length && out.length < n; i++) {
+    const item = ordered[(day * size + n + i) % ordered.length];
+    const id = idOf(item);
+    if (taken.has(id) || yesterday.has(id)) continue;
+    out.push(item);
+    taken.add(id);
+  }
+  return out;
 }
 
 /** Whole days from 1970-01-01, used to walk the pool forward one day at a time. */
@@ -266,16 +275,3 @@ export function summariseChallenges(days: readonly ChallengeDay[], now: Date = n
   };
 }
 
-/** Questions seen in the last `days` challenges, so a fresh day does not repeat them. */
-export function recentQuestionIds(days: readonly ChallengeDay[], within = 14, now: Date = new Date()): Set<string> {
-  const today = todayKey(now);
-  const out = new Set<string>();
-  for (const d of days) {
-    if (daysBetween(d.date, today) > within) continue;
-    for (const a of d.answers) out.add(a.questionId);
-  }
-  return out;
-}
-
-/** The local day an attempt belongs to, for the activity calendar. */
-export const attemptDay = (a: Attempt): DayKey => challengeDateOf(a.quizId) ?? dayOf(a.startedAt);
